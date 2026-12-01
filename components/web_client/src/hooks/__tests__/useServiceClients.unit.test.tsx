@@ -47,6 +47,7 @@ describe('useServiceClients', () => {
 
   it('hands out shims for the new mode after a switch, never the old ones', async () => {
     // Arrange
+    writeOfflineMode(true);
     const { result } = renderHook(() => ({ clients: useServiceClients(), settings: useUserSettings() }), { wrapper });
     const before = result.current.clients.lists;
 

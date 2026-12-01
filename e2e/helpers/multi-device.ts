@@ -1,5 +1,6 @@
 import { type Browser, expect, type Page } from '@playwright/test';
 
+import { startWithOfflineMode } from './isolated-test';
 import { waitForServiceWorkerControl } from './service-worker';
 import { deleteServerTask } from './task-api';
 
@@ -18,8 +19,14 @@ type TaskRow = {
   user_id: string;
 };
 
-async function openDevice(browser: Browser, userId = uniqueUserId()) {
+/**
+ * Open a device the way the sync journeys need it: with Offline Mode on, since
+ * every caller exercises the sync path. Pass `offlineMode: false` for a device
+ * on the app's default path.
+ */
+async function openDevice(browser: Browser, userId = uniqueUserId(), options: { offlineMode?: boolean } = {}) {
   const context = await browser.newContext();
+  await startWithOfflineMode(context, options.offlineMode ?? true);
   const page = await context.newPage();
   await page.route(`${apiBaseUrl}/**`, async (route) => {
     await route.continue({

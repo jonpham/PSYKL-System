@@ -8,43 +8,60 @@ import { createTask } from './helpers/selection';
 test.describe('settings', () => {
   test.use({ viewport: { height: 844, width: 390 } });
 
-  test('a user sees Offline Mode on by default', async ({ page }) => {
+  test('a user sees Offline Mode off by default', async ({ page }) => {
     await page.goto('/settings');
     const offlineMode = page.getByRole('switch', { name: 'Offline Mode' });
-    await expect(offlineMode).toHaveAttribute('aria-checked', 'true');
+    await expect(offlineMode).toHaveAttribute('aria-checked', 'false');
     await expect(offlineMode).not.toHaveAttribute('data-available');
     await expect(page.getByText('Keep a copy on this device and sync when online.')).toBeVisible();
   });
 
-  test('a change that could not be sent yet reaches the server when the user turns Offline Mode off', async ({
-    page,
-  }) => {
-    const title = `sent on switching off ${Date.now()}`;
-    await page.goto('/');
-    await page.route('**/tasks', (route) => (route.request().method() === 'POST' ? route.abort() : route.fallback()));
-    await createTask(page, title);
-    await page.unroute('**/tasks');
-
-    // Navigate inside the app: a page load would wake a replay of its own.
-    await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
-    await page.getByRole('navigation', { name: 'PSYKL navigation' }).getByRole('button', { name: 'Settings' }).click();
-    await page.getByRole('switch', { name: 'Offline Mode' }).click();
-
-    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
-    await expectServerTaskVisible('local', title);
-  });
-
-  test('a user who turns Offline Mode off keeps that choice after reloading', async ({ page }) => {
+  test('a user who turns Offline Mode on keeps that choice after reloading', async ({ page }) => {
     await page.goto('/settings');
     await page.getByRole('switch', { name: 'Offline Mode' }).click();
-    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
-    // The switch shows its new position while it sends this device's changes;
-    // the choice is kept once sending has finished.
-    await expect(page.getByRole('switch', { name: 'Offline Mode' })).not.toHaveAttribute('aria-busy');
+    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'true');
 
     await page.reload();
 
-    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
+    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'true');
+  });
+
+  test.describe('with Offline Mode on', () => {
+    test.use({ offlineMode: true });
+
+    test('a change that could not be sent yet reaches the server when the user turns Offline Mode off', async ({
+      page,
+    }) => {
+      const title = `sent on switching off ${Date.now()}`;
+      await page.goto('/');
+      await page.route('**/tasks', (route) => (route.request().method() === 'POST' ? route.abort() : route.fallback()));
+      await createTask(page, title);
+      await page.unroute('**/tasks');
+
+      // Navigate inside the app: a page load would wake a replay of its own.
+      await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
+      await page
+        .getByRole('navigation', { name: 'PSYKL navigation' })
+        .getByRole('button', { name: 'Settings' })
+        .click();
+      await page.getByRole('switch', { name: 'Offline Mode' }).click();
+
+      await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
+      await expectServerTaskVisible('local', title);
+    });
+
+    test('a user who turns Offline Mode off keeps that choice after reloading', async ({ page }) => {
+      await page.goto('/settings');
+      await page.getByRole('switch', { name: 'Offline Mode' }).click();
+      await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
+      // The switch shows its new position while it sends this device's changes;
+      // the choice is kept once sending has finished.
+      await expect(page.getByRole('switch', { name: 'Offline Mode' })).not.toHaveAttribute('aria-busy');
+
+      await page.reload();
+
+      await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
+    });
   });
 
   test('a user finds version information only in Settings', async ({ page }) => {

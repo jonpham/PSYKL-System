@@ -104,22 +104,7 @@ describe('SettingsProvider — Offline Mode off', () => {
 });
 
 describe('SettingsProvider', () => {
-  it('defaults Offline Mode on when nothing is stored', () => {
-    // Act
-    render(
-      <SettingsProvider>
-        <Probe />
-      </SettingsProvider>,
-    );
-
-    // Assert
-    expect(screen.getByText('offline-mode-on')).toBeInTheDocument();
-  });
-
-  it('reads a stored Offline Mode', () => {
-    // Arrange
-    writeOfflineMode(false);
-
+  it('defaults Offline Mode off when nothing is stored', () => {
     // Act
     render(
       <SettingsProvider>
@@ -131,8 +116,24 @@ describe('SettingsProvider', () => {
     expect(screen.getByText('offline-mode-off')).toBeInTheDocument();
   });
 
+  it('reads a stored Offline Mode', () => {
+    // Arrange
+    writeOfflineMode(true);
+
+    // Act
+    render(
+      <SettingsProvider>
+        <Probe />
+      </SettingsProvider>,
+    );
+
+    // Assert
+    expect(screen.getByText('offline-mode-on')).toBeInTheDocument();
+  });
+
   it('persists a change and remounts its children so every hook picks the new path', async () => {
     // Arrange
+    writeOfflineMode(true);
     render(
       <SettingsProvider>
         <Probe />

@@ -8,14 +8,14 @@ afterEach(() => {
 });
 
 describe('offlineMode preference', () => {
-  it('reads as on when storage throws, so the app still starts on the sync path', () => {
+  it('reads as off when storage throws, so the app starts on the path that needs no local storage', () => {
     // Given
     vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
     });
 
     // When / Then
-    expect(readOfflineMode()).toBe(true);
+    expect(readOfflineMode()).toBe(false);
   });
 
   it('swallows a write that storage refuses', () => {
@@ -28,9 +28,22 @@ describe('offlineMode preference', () => {
     expect(() => writeOfflineMode(false)).not.toThrow();
   });
 
-  it.each(['off', '0', 'False', ''])('reads an unrecognised stored value %j as on', (stored) => {
+  it('reads as off when nothing is stored', () => {
+    // When / Then
+    expect(readOfflineMode()).toBe(false);
+  });
+
+  it.each(['on', '1', 'True', ''])('reads an unrecognised stored value %j as off', (stored) => {
     // Given
     localStorage.setItem('psykl:offline-mode', stored);
+
+    // When / Then
+    expect(readOfflineMode()).toBe(false);
+  });
+
+  it('reads the exact string "true" as on', () => {
+    // Given
+    writeOfflineMode(true);
 
     // When / Then
     expect(readOfflineMode()).toBe(true);
