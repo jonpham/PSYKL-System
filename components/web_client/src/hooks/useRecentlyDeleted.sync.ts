@@ -113,8 +113,11 @@ function useRecentlyDeletedSyncClient(): UseRecentlyDeletedResult {
     [tasks, lists, reload, listServiceClient, taskServiceClient],
   );
 
-  return { items: toDeletedItems(tasks, lists), restore };
+  // The sync path restores locally at once, so nothing waits and nothing is unreachable.
+  return { items: toDeletedItems(tasks, lists), restore, restoring: NOTHING_RESTORING, unreachable: false };
 }
+
+const NOTHING_RESTORING: ReadonlySet<string> = new Set();
 
 function mergeById<T extends { id: string }>(local: T[], remoteOnly: T[]): T[] {
   const byId = new Map(local.map((row) => [row.id, row]));
