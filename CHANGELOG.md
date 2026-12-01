@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Offline Mode is off by default** ([#144](https://github.com/jonpham/PSYKL-System/issues/144); [PR #163](https://github.com/jonpham/PSYKL-System/pull/163); Spec integration [PR #162](https://github.com/jonpham/PSYKL-System/pull/162); [feature doc](docs/features/%5B20261201%5DGH144_online-by-default.md)). Completes `online-offline-modes` Spec 5.
+  - **New devices work straight against the server,** with no sync control and no Sync item. A user who turned Offline Mode on or off keeps that choice.
+  - **Plan change.** The rest of the initiative goes online first: harden the online path (Spec 6), then rebuild Offline Mode as a skeleton on RxDB with Dexie storage (Spec 7). See Decisions 17-19 in the initiative design.
+
 - **Every screen works with Offline Mode off** ([#144](https://github.com/jonpham/PSYKL-System/issues/144); [PR #159](https://github.com/jonpham/PSYKL-System/pull/159), [PR #160](https://github.com/jonpham/PSYKL-System/pull/160), [PR #161](https://github.com/jonpham/PSYKL-System/pull/161); Spec integration [PR #158](https://github.com/jonpham/PSYKL-System/pull/158); [feature doc](docs/features/%5B20261117%5DGH144_online-only-surfaces.md)). Completes `online-offline-modes` Spec 4.
   - **No sync controls.** With Offline Mode off, the header's sync control and the Sync item are gone, and a link to `/sync` opens the list. Returning to the app no longer sends changes left queued from before switching off.
   - **Recently Deleted.** It shows what the server holds as deleted, and Restore works, bringing a list back with the tasks deleted with it.
