@@ -16,6 +16,26 @@ test.describe('with Offline Mode off', () => {
     await turnOfflineModeOffBeforeLoading(page);
   });
 
+  test('a user who opens the app while the server is unreachable is told so, and sees their tasks once it is back', async ({
+    page,
+  }) => {
+    const apiBaseUrl = process.env['E2E_API_URL'] ?? 'http://localhost:3000';
+    await page.route(`${apiBaseUrl}/**`, (route) => route.abort());
+    await page.goto('/');
+
+    const status = page.getByRole('button', { name: "Can't reach PSYKL. Retry" });
+    await expect(status).toBeVisible();
+    await expect(page.getByRole('alert')).toHaveText("Can't reach PSYKL.");
+
+    // The server comes back; tapping the icon tries again at once.
+    await page.unroute(`${apiBaseUrl}/**`);
+    await status.click();
+
+    await expect(status).toBeHidden();
+    await expect(page.getByRole('alert')).toBeHidden();
+    await expect(page.getByRole('button', { name: 'New Task' })).toBeVisible();
+  });
+
   test('a user adds a list, finds it saved on the server, and still sees it after reloading', async ({ page }) => {
     await page.goto('/');
     await createList(page, 'Groceries');
