@@ -133,6 +133,7 @@ describe('SettingsProvider', () => {
 
   it('persists a change and remounts its children so every hook picks the new path', async () => {
     // Arrange
+    writeOfflineMode(true);
     render(
       <SettingsProvider>
         <Probe />

@@ -7,6 +7,8 @@ describe('page sync triggers', () => {
   afterEach(() => localStorage.clear());
 
   beforeEach(() => {
+    // Page sync belongs to the sync path, so these journeys start with Offline Mode on.
+    writeOfflineMode(true);
     Object.defineProperty(document, 'visibilityState', {
       configurable: true,
       value: 'visible',
