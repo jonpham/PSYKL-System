@@ -1,8 +1,8 @@
 # Milestone `online-offline-modes` — Online-only and Offline data paths in the PWA
 
-**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Spec 5 next
+**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Specs 5-7 re-planned online-first by draft Decisions 17-19 (2026-12-01, awaiting approval): Spec 5 `online-by-default` next
 **Design doc:** [`DESIGN.md`](DESIGN.md)
-**Effort:** M (five Specs; one server Spec, four client)
+**Effort:** M-L (seven Specs; one server Spec, six client; Spec 7 may propose a replication endpoint)
 **Opened:** 2026-10-11
 **Issues:** [#144](https://github.com/jonpham/PSYKL-System/issues/144), [#135](https://github.com/jonpham/PSYKL-System/issues/135)
 
@@ -10,7 +10,7 @@
 >
 > - PWA = Progressive Web App.
 > - IDB = IndexedDB, the browser's local database.
-> - Offline Mode = the user setting choosing between the IDB + sync path (`true`, default) and the online-only path (`false`).
+> - Offline Mode = the user setting choosing between the IDB + sync path (`true`) and the online-only path (`false`). Default on through Spec 4, off from Spec 5 (Decision 17).
 
 ## Description
 
@@ -18,14 +18,15 @@ Give the PWA a second, online-only data path so the server's canonical data can 
 
 ## Scope
 
-1. A Settings-level **Offline Mode** toggle, default on.
+1. A Settings-level **Offline Mode** toggle; default on through Spec 4, off from Spec 5 (Decision 17).
 2. A seam in each `use{Entity}()` hook choosing the sync or API implementation.
 3. Server-assigned list positions and a server-ensured default list, so the online path needs neither on the client.
 4. An online-only implementation over TanStack Query.
-5. Sync code moved behind `services/` and reading IDB as an observable through RxDB on a Dexie storage engine (#135).
+5. The online path hardened before offline is rebuilt (Decision 18).
+6. Offline rebuilt on RxDB (Dexie storage engine) with RxDB replication replacing the hand-rolled queue, fresh start with no migration, sync code behind `services/` (Decisions 9, 19; #135).
 
 ## Success Criteria
 
-- With Offline Mode on, behaviour is identical to today and all existing tests pass unchanged in meaning.
+- Through Spec 4, with Offline Mode on, behaviour is identical to before the initiative. From Spec 7, the rebuilt offline path syncs through RxDB replication and its Sync screen matches its approved visual artifact.
 - With Offline Mode off, Lists, Tasks, and Recently Deleted read and write the server directly and the app never opens the sync queue.
 - No file under `hooks/` (other than `*.sync.ts`) or `components/` (other than the sync surfaces) imports `sync/`.
