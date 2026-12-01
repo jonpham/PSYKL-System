@@ -1,12 +1,13 @@
 import './settings-view.css';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { ExperimentsIndex } from '../../experiment';
 import { useAppearance } from '../../hooks/useAppearance';
 import { useUserSettings } from '../../hooks/useUserSettings';
 import { type Appearance, APPEARANCE_CHOICES } from '../../preferences/appearance';
 import { type Contrast, CONTRAST_CHOICES } from '../../preferences/contrast';
+import { canOpenIndexedDb } from '../../preferences/indexedDbAvailable';
 import { AppVersion } from '../AppVersion';
 
 const appearanceLabels: Record<Appearance, string> = { dark: 'Dark', light: 'Light', system: 'System' };
@@ -22,12 +23,28 @@ export function SettingsView() {
   const { appearance, contrast, setAppearance, setContrast } = useAppearance();
   const { offlineMode, sendingChanges, setOfflineMode } = useUserSettings();
   const offlineModeSwitch = useRef<HTMLButtonElement>(null);
+  // Offline Mode needs IndexedDB. Where it cannot open, the switch cannot be
+  // turned on; a device already on it can still turn it off.
+  const [indexedDbAvailable, setIndexedDbAvailable] = useState(true);
+  const offlineModeUnavailable = !offlineMode && !indexedDbAvailable;
 
   useEffect(() => {
     if (refocusOfflineModeSwitch) {
       refocusOfflineModeSwitch = false;
       offlineModeSwitch.current?.focus();
     }
+  }, []);
+
+  useEffect(() => {
+    let current = true;
+    void canOpenIndexedDb().then((available) => {
+      if (current) {
+        setIndexedDbAvailable(available);
+      }
+    });
+    return () => {
+      current = false;
+    };
   }, []);
 
   return (
@@ -77,7 +94,7 @@ export function SettingsView() {
             aria-checked={sendingChanges ? false : offlineMode}
             aria-labelledby="psykl-settings-offline-mode"
             className="psykl-settings__switch"
-            disabled={sendingChanges}
+            disabled={sendingChanges || offlineModeUnavailable}
             onClick={() => {
               refocusOfflineModeSwitch = true;
               setOfflineMode(!offlineMode);
@@ -88,7 +105,11 @@ export function SettingsView() {
           />
         </div>
         <p>
-          {sendingChanges ? 'Sending changes made on this device…' : 'Keep a copy on this device and sync when online.'}
+          {sendingChanges
+            ? 'Sending changes made on this device…'
+            : offlineModeUnavailable
+              ? 'Not available in this browser.'
+              : 'Keep a copy on this device and sync when online.'}
         </p>
       </section>
 
