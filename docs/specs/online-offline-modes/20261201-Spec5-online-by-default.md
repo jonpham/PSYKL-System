@@ -20,7 +20,7 @@ honors_decisions:
 
 **Date:** 2026-12-01
 **Initiative:** `online-offline-modes`
-**Spec:** 5/7 in initiative (after the 2026-12-01 online-first re-plan, draft Decisions 17-19)
+**Spec:** 5/7 in initiative (after the 2026-12-01 online-first re-plan, Decisions 17-19)
 **Spec User Story:** _As a PSYKL user opening the app for the first time, I work straight against the server, so what I see is what the server holds while offline sync is rebuilt._
 **Status:** see frontmatter
 **Time-box:** half a day
@@ -129,7 +129,7 @@ This Spec contains 1 DevTask.
 - [ ] Step 1: Failing unit tests for the off default (commit: `test: expect Offline Mode off when nothing is stored`)
 - [ ] Step 2: Flip `readOfflineMode()` (commit: `feat: open on the API path unless the user chose Offline Mode`)
 - [ ] Step 3: E2E: `offlineMode` fixture and multi-device option; sync-path tests opt in; default test renamed; "turns it on and keeps it" added; full suite green (commit: `test: run the sync-path journeys with Offline Mode on`)
-- [ ] Step 4 (final DevTask): feature doc `docs/features/[20261201]GH144_online-by-default.md` with the visual artifact as its Visual Record; correct Decision 17's text (see below); CHANGELOG; PROJECT_STATUS and MILESTONE; delete this spec and its visual artifact (commit body bullets only)
+- [ ] Step 4 (final DevTask): feature doc `docs/features/[20261201]GH144_online-by-default.md` with the visual artifact as its Visual Record; CHANGELOG; PROJECT_STATUS and MILESTONE; delete this spec and its visual artifact (commit body bullets only)
 
 ---
 
@@ -147,7 +147,7 @@ This Spec contains 1 DevTask.
 - **S5-1: The general E2E suite runs against the default (the API path); sync-path tests opt in.** This matches the product's default, and keeps the sync-path tests as they are until Spec 7 rebuilds offline.
 - **S5-2: Opt-in goes through one fixture option,** applied as an init script before the app loads, not by clicking the switch, so each test stays about its own journey.
 - **S5-3: Storage that throws reads as off.** A browser that blocks `localStorage` most likely blocks IDB too, and the API path is the one that works without IDB.
-- **Correction to Decision 17's draft text:** it says today only an explicit off is stored. In fact `writeOfflineMode()` stores both positions, so a user who turned the switch on keeps it on with no extra work. The DESIGN.md text is corrected in Step 4.
+- **Decision 17's stored-choice text was corrected at approval:** `writeOfflineMode()` already stores both positions, so a user who turned the switch on keeps it on with no extra work.
 
 ## Open Questions / Risks
 
@@ -157,4 +157,4 @@ This Spec contains 1 DevTask.
 ## Affected by / Depends on
 
 - Specs 3-4 (merged): the API path and the Offline Mode off surfaces.
-- Draft Decisions 17-19 awaiting operator approval.
+- Decisions 17-19, approved 2026-12-01.

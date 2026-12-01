@@ -1,6 +1,6 @@
 # Milestone `online-offline-modes` — Online-only and Offline data paths in the PWA
 
-**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Specs 5-7 re-planned online-first by draft Decisions 17-19 (2026-12-01, awaiting approval): Spec 5 `online-by-default` next
+**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Specs 5-7 re-planned online-first by Decisions 17-19 (approved 2026-12-01): Spec 5 `online-by-default` next
 **Design doc:** [`DESIGN.md`](DESIGN.md)
 **Effort:** M-L (seven Specs; one server Spec, six client; Spec 7 may propose a replication endpoint)
 **Opened:** 2026-10-11
