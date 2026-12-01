@@ -1,7 +1,8 @@
 import { expect, test } from './helpers/isolated-test';
 
 test.describe('Task list layout', () => {
-  test.use({ viewport: { height: 844, width: 390 } });
+  // The sync control sits in the header only with Offline Mode on.
+  test.use({ offlineMode: true, viewport: { height: 844, width: 390 } });
 
   test('a user sees the sync and list options controls aligned with task rows', async ({ page }) => {
     await page.goto('/');

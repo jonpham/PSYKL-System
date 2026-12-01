@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { type BrowserContext, test as base } from '@playwright/test';
 
 const apiBaseUrl = process.env['E2E_API_URL'] ?? 'http://localhost:3000';
 
@@ -16,7 +16,19 @@ const apiBaseUrl = process.env['E2E_API_URL'] ?? 'http://localhost:3000';
  * Resetting the service is the stop-gap that unblocks the suite without a
  * schema change.
  */
-const test = base.extend<{ cleanServer: void }>({
+const test = base.extend<{ cleanServer: void; offlineMode: boolean | undefined }>({
+  /**
+   * The Offline Mode a test's page starts in. `undefined` leaves the app's own
+   * default (off); journeys that exercise the sync path set `true` through
+   * `test.use({ offlineMode: true })`.
+   */
+  offlineMode: [undefined, { option: true }],
+  context: async ({ context, offlineMode }, use) => {
+    if (offlineMode !== undefined) {
+      await startWithOfflineMode(context, offlineMode);
+    }
+    await use(context);
+  },
   cleanServer: [
     // Playwright requires the destructuring pattern here even when the fixture
     // depends on nothing, so the empty pattern is deliberate.
@@ -46,5 +58,19 @@ async function resetServerState(): Promise<void> {
   }
 }
 
+/**
+ * Start every page in `context` with Offline Mode `on`, before the app reads it.
+ *
+ * Only a device with nothing stored is seeded, so a choice the test makes
+ * through the switch still survives a reload.
+ */
+async function startWithOfflineMode(context: BrowserContext, on: boolean): Promise<void> {
+  await context.addInitScript((value) => {
+    if (localStorage.getItem('psykl:offline-mode') === null) {
+      localStorage.setItem('psykl:offline-mode', value);
+    }
+  }, String(on));
+}
+
 export { expect } from '@playwright/test';
-export { resetServerState, test };
+export { resetServerState, startWithOfflineMode, test };

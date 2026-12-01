@@ -24,7 +24,10 @@ afterEach(() => {
 });
 
 describe('useTasks data-mode seam', () => {
-  it('uses the sync client by default', () => {
+  it('uses the sync client when Offline Mode is on', () => {
+    // Arrange
+    writeOfflineMode(true);
+
     // Act
     const { result } = renderHook(() => useTasks(), { wrapper });
 

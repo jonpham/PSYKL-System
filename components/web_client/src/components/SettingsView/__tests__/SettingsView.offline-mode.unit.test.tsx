@@ -27,12 +27,12 @@ afterEach(async () => {
 });
 
 describe('SettingsView — Offline Mode', () => {
-  it('shows Offline Mode on by default', () => {
+  it('shows Offline Mode off by default', () => {
     // Arrange
     renderSettings();
 
     // Assert
-    expect(screen.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByText('Keep a copy on this device and sync when online.')).toBeInTheDocument();
   });
 
@@ -46,6 +46,7 @@ describe('SettingsView — Offline Mode', () => {
 
   it('turns Offline Mode off and remembers it', async () => {
     // Arrange
+    writeOfflineMode(true);
     const user = userEvent.setup();
     renderSettings();
 
@@ -60,6 +61,7 @@ describe('SettingsView — Offline Mode', () => {
 
   it('keeps keyboard focus on the switch after the remount', async () => {
     // Arrange
+    writeOfflineMode(true);
     const user = userEvent.setup();
     renderSettings();
     screen.getByRole('switch', { name: 'Offline Mode' }).focus();
@@ -82,6 +84,7 @@ describe('SettingsView — Offline Mode', () => {
         finish = resolve;
       }),
     );
+    writeOfflineMode(true);
     const user = userEvent.setup();
     renderSettings();
 

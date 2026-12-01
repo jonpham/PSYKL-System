@@ -12,6 +12,9 @@ import {
 } from './helpers/multi-device';
 
 test.describe('sync view', () => {
+  // Sync exists only on the sync path, so every journey here starts with Offline Mode on.
+  test.use({ offlineMode: true });
+
   test('a user opens Sync and sees what is waiting', async ({ browser }) => {
     const device = await openDevice(browser);
     await setOffline(device, true);
