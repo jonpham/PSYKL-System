@@ -12,7 +12,7 @@ Server answers (unchanged)                  Server cannot be reached
 ┌───────────────────────────────────────┐   ┌───────────────────────────────────────┐
 │ ☰ PSYKL        Tasks              ⋯   │   │ ☰ PSYKL        Tasks          ⊘   ⋯   │
 └───────────────────────────────────────┘   └───────────────────────────────────────┘
-                                                        ⊘ = "Can't reach PSYKL" (label, no popover)
+                                                        ⊘ = "Can't reach PSYKL. Retry" (tap retries now)
 ```
 
 **2. Screens with nothing to show yet.** Instead of an empty list or "Failed to load tasks", one line. Anything already on screen stays.
@@ -47,7 +47,7 @@ Server answers (unchanged)                  Server cannot be reached
 | State                              | What the user sees                                                                             | How they got here                        |
 | ---------------------------------- | ---------------------------------------------------------------------------------------------- | ---------------------------------------- |
 | Server answers                     | Unchanged: no icon in the header.                                                              | Normal use                               |
-| Server unreachable, data on screen | ⊘ in the header; lists and tasks already shown stay.                                           | Network dropped, or the server went down |
+| Server unreachable, data on screen | ⊘ in the header (tap to retry); lists and tasks stay.                                          | Network dropped, or the server went down |
 | Server unreachable, nothing loaded | ⊘ in the header; "Can't reach PSYKL." where the list or Recently Deleted would be.             | Opened the app while unreachable         |
 | Server back                        | ⊘ leaves and the screens fill in by themselves, within 30 seconds or on returning to the app.  | Connection or server recovered           |
 | Restore pressed                    | Restore dims until the server answers; then the row leaves (or stays if refused).              | Tapped Restore, once or several times    |

@@ -65,7 +65,7 @@ No API surface.
 
 ### DevTask 15: header status and retry
 
-- `src/components/ServerStatus/` (new: `ServerStatus.tsx`, `index.ts`, `server-status.css`): `ServerStatus` renders, on the API path only, an icon with `role="img"` and `aria-label="Can't reach PSYKL"` while any query in the TanStack Query cache is in error, and nothing otherwise. It subscribes through `useQueryClient().getQueryCache().subscribe(...)`; the hook lives in the component's folder (`useServerUnreachable(): boolean`).
+- `src/components/ServerStatus/` (new: `ServerStatus.tsx`, `index.ts`, `server-status.css`): `ServerStatus` renders, on the API path only, an icon button with `aria-label="Can't reach PSYKL. Retry"` while any query in the TanStack Query cache is in error, and nothing otherwise. It subscribes through `useQueryClient().getQueryCache().subscribe(...)`; the hook lives in the component's folder (`useServerUnreachable(): boolean`). **Tap to retry** (operator, 2026-12-01): pressing it calls `queryClient.refetchQueries({ type: 'active' })`.
 - `src/App.tsx`: the header slot renders `ServerStatus` when `offlineMode` is false (where `HeaderSyncStatus` renders when true).
 - `src/components/SettingsProvider/SettingsProvider.tsx`: the API path's `QueryClient` default `refetchInterval` is `30_000` while a query is in error and off otherwise (`(query) => (query.state.status === 'error' ? 30_000 : false)`). TanStack's defaults already refetch on reconnect and on window focus.
 - `src/components/TaskList/TaskList.tsx`: with no tasks to show and an error, the line reads "Can't reach PSYKL." (was the hook's `error` string).
@@ -176,7 +176,6 @@ Three DevTasks, stacked as drafts (16 on 15, 17 on 16), UI-first. Each ≤10 pro
 
 ## Open Questions / Risks
 
-- The header icon has no tap action. If the operator wants "tap to retry now", it is one more handler in DevTask 15.
 - The App.selection unit test flake (Spec 5 known gap) may show up in CI on these PRs; re-run if so.
 
 ## Affected by / Depends on
