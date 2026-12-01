@@ -81,6 +81,6 @@ describe('TaskList ordering and load failure (Unit)', () => {
     render(<TaskList />);
 
     // Assert
-    expect(screen.getByRole('alert')).toHaveTextContent(/boom/i);
+    expect(screen.getByRole('alert')).toHaveTextContent("Can't reach PSYKL.");
   });
 });

@@ -92,7 +92,7 @@ describe('TaskList (Unit)', () => {
 
     render(<TaskList />);
 
-    expect(screen.getByText(/boom/i)).toBeInTheDocument();
+    expect(screen.getByText("Can't reach PSYKL.")).toBeInTheDocument();
   });
 
   it('renders a loading skeleton with stable-height placeholder rows when loading', () => {
