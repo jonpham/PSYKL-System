@@ -72,7 +72,7 @@ export const EveryContrastCombination: Story = {
   },
 };
 
-/** Offline Mode is on by default and available (Spec 3). */
+/** Offline Mode is off by default (Decision 17) and available (Spec 3). */
 export const OfflineModeAvailable: Story = {
   decorators: [
     (StoryComponent) => {
@@ -88,7 +88,7 @@ export const OfflineModeAvailable: Story = {
     // Arrange
     const canvas = within(canvasElement);
     const offlineMode = canvas.getByRole('switch', { name: 'Offline Mode' });
-    await expect(offlineMode).toHaveAttribute('aria-checked', 'true');
+    await expect(offlineMode).toHaveAttribute('aria-checked', 'false');
     await expect(offlineMode).not.toHaveAttribute('data-available');
 
     // Act
@@ -96,7 +96,7 @@ export const OfflineModeAvailable: Story = {
 
     // Assert — the provider remounts the view, so query again
     await waitFor(() =>
-      expect(canvas.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false'),
+      expect(canvas.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'true'),
     );
 
     // Leave the page as it was found.
