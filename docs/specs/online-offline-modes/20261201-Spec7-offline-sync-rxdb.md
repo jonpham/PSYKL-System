@@ -92,8 +92,8 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 
 - `TaskList.tsx`: no `usePendingTaskIds`, no ceiling check; New Task is always "New Task".
 - `TaskRow.tsx`, `EditableTaskRow.tsx`: the `isPending` prop and its delayed dot go.
-- `sync/sync-client.ts`: no longer refuses writes at 100 queued; `sync/sync-discrepancy.ts` keeps only what `useSyncDiscrepancy` needs until DevTask 21.
-- Deleted: `TaskList/usePendingTaskIds.ts`.
+- `sync/sync-client.ts`: no longer refuses writes at 100 queued. `useSyncDiscrepancy` returns only `count`.
+- Deleted: `TaskList/usePendingTaskIds.ts`, `TaskRow/useDelayedFlag.ts`, `sync/sync-discrepancy.ts`. The sync client's `listPending` is left unused until DevTask 22 deletes `sync/`.
 
 ### DevTask 20: the RxDB store and its replication (not yet wired)
 
@@ -178,12 +178,12 @@ Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 
 
 ### DevTask 19: Retire pending-sync dots and the write ceiling
 
-**Files:** ~6 (`TaskList`, `TaskRow`, `EditableTaskRow`, `sync/sync-client`, `sync/sync-discrepancy`; deletes `usePendingTaskIds`) + E2E.
+**Files:** 10 (`TaskList`, `TaskRow`, `EditableTaskRow`, `SelectableTaskRow`, `task-row.css`, `sync/sync-client`, `useSyncDiscrepancy`; deletes `usePendingTaskIds`, `useDelayedFlag`, `sync/sync-discrepancy`) + E2E.
 **Branch:** `feat/online-offline-modes-s7-dt19-retire-queue-ui`
 
-- [ ] Step 1: Failing tests: no pending label, New Task offered at any queue length (commit: `test: expect no pending dots and no write ceiling`)
-- [ ] Step 2: Retire them (commit: `feat: retire pending-sync dots and the offline write ceiling`)
-- [ ] Step 3: Delete the rest of `offline_pressure` (the ceiling test) and the pending-dot E2E test (commit: `test: drop journeys for retired sync UI`)
+- [x] Step 1: Failing tests: no pending label, New Task offered at any queue length (commit: `test: expect no pending dots and no write ceiling`)
+- [x] Step 2: Retire them (commit: `feat: retire pending-sync dots and the offline write ceiling`)
+- [x] Step 3: Delete the rest of `offline_pressure` (the ceiling test) and the pending-dot E2E test (commit: `test: drop journeys for retired sync UI`)
 
 ### DevTask 20: RxDB store and replication
 
