@@ -3,6 +3,31 @@ import simpleImportSort from 'eslint-plugin-simple-import-sort';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+const experimentBoundary = {
+  group: ['**/experiment/*', '**/experiment/*/**'],
+  message:
+    'Import experiments through the src/experiment barrel only; production code must not depend on experiment internals.',
+};
+
+// Offline Mode's store stays behind the Sync Client (online-offline-modes
+// Decisions 9, 14 and 19): RxDB and RxJS only under services/sync/, and
+// services/sync/ only from the sync seam.
+const rxdbBoundary = {
+  group: ['rxdb', 'rxdb/*', 'rxjs', 'rxjs/*'],
+  message: 'RxDB and RxJS stay inside src/services/sync/.',
+};
+const syncServiceBoundary = {
+  group: ['**/services/sync/*', '**/services/sync'],
+  message: 'Only the sync seam (*.sync.ts, services/, useSyncState) may import services/sync/.',
+};
+const syncStoreFiles = ['components/web_client/src/services/sync/**/*.{ts,tsx}'];
+const syncSeamFiles = [
+  'components/web_client/src/**/*.sync.ts',
+  'components/web_client/src/services/*.ts',
+  'components/web_client/src/hooks/useSyncState.ts',
+  'components/web_client/src/**/__tests__/**/*.{ts,tsx}',
+];
+
 export default [
   {
     ignores: [
@@ -61,18 +86,29 @@ export default [
     files: ['components/*/src/**/*.{ts,tsx}'],
     ignores: ['components/*/src/experiment/**'],
     rules: {
-      'no-restricted-imports': [
-        'error',
-        {
-          patterns: [
-            {
-              group: ['**/experiment/*', '**/experiment/*/**'],
-              message:
-                'Import experiments through the src/experiment barrel only; production code must not depend on experiment internals.',
-            },
-          ],
-        },
-      ],
+      'no-restricted-imports': ['error', { patterns: [experimentBoundary] }],
+    },
+  },
+  {
+    // web_client only: service-task uses RxJS through NestJS.
+    files: ['components/web_client/src/**/*.{ts,tsx}'],
+    ignores: ['components/web_client/src/experiment/**', ...syncSeamFiles, ...syncStoreFiles],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [experimentBoundary, rxdbBoundary, syncServiceBoundary] }],
+    },
+  },
+  {
+    // The sync seam may reach the Sync Client, but never RxDB itself
+    // (online-offline-modes Decisions 9 and 14).
+    files: syncSeamFiles,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [experimentBoundary, rxdbBoundary] }],
+    },
+  },
+  {
+    files: syncStoreFiles,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [experimentBoundary] }],
     },
   },
 ];
