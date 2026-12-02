@@ -8,9 +8,6 @@ const mockUseTasks = vi.hoisted(() => vi.fn());
 const mockUseCompletedVisibility = vi.hoisted(() => vi.fn());
 
 vi.mock('../../../hooks/useTasks', () => ({ useTasks: mockUseTasks }));
-vi.mock('../../../hooks/useSyncDiscrepancy', () => ({
-  useSyncDiscrepancy: () => ({ count: 0, level: 'ok' }),
-}));
 vi.mock('../../../hooks/useCompletedVisibility', () => ({
   useCompletedVisibility: mockUseCompletedVisibility,
 }));

@@ -7,7 +7,6 @@ import { TaskItemDrawer } from '../TaskItemDrawer';
 import { TaskRow } from './TaskRow';
 
 interface EditableTaskRowProps {
-  isPending?: boolean;
   /** Set by a list that keeps one rail open at a time. Left out, the row
    * governs its own rail, which is what a story or a test rendering one row
    * wants. */
@@ -20,12 +19,7 @@ interface EditableTaskRowProps {
  * The ordinary list row: the mark toggles completion, and the title edits in
  * place. This is what a user sees whenever the list is not in selection mode.
  */
-export function EditableTaskRow({
-  isPending = false,
-  onRailOpenChange,
-  railOpen: controlledRailOpen,
-  task,
-}: EditableTaskRowProps) {
+export function EditableTaskRow({ onRailOpenChange, railOpen: controlledRailOpen, task }: EditableTaskRowProps) {
   const { deleteTask, patchTask } = useTasks();
   const [showingDetails, setShowingDetails] = useState(false);
   const [ownRailOpen, setOwnRailOpen] = useState(false);
@@ -99,7 +93,6 @@ export function EditableTaskRow({
       checked={completed}
       completed={completed}
       focused={editing && !showingDetails}
-      isPending={isPending}
       onCheckboxClick={toggleComplete}
       selected={false}
       swipe={{

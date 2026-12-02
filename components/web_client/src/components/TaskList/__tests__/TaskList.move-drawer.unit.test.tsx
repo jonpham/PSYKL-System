@@ -15,9 +15,6 @@ vi.mock('../../../hooks/useLists', () => ({ useLists: mockUseLists }));
 vi.mock('../../../hooks/useCompletedVisibility', () => ({
   useCompletedVisibility: () => ({ setShowCompleted: () => {}, showCompleted: true }),
 }));
-vi.mock('../../../hooks/useSyncDiscrepancy', () => ({
-  useSyncDiscrepancy: () => ({ count: 0, level: 'ok' }),
-}));
 vi.mock('../../../hooks/useActiveList', () => ({
   setActiveListId: () => {},
   useActiveListId: () => 'list-groceries',

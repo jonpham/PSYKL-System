@@ -6,16 +6,12 @@ import type { Task } from '../../../api/client';
 import { TaskList } from '../TaskList';
 
 const mockUseTasks = vi.hoisted(() => vi.fn());
-const mockDiscrepancy = vi.hoisted(() => vi.fn());
 
 vi.mock('../../../hooks/useTasks', () => ({
   useTasks: mockUseTasks,
 }));
 vi.mock('../../../hooks/useCompletedVisibility', () => ({
   useCompletedVisibility: () => ({ setShowCompleted: () => {}, showCompleted: true }),
-}));
-vi.mock('../../../hooks/useSyncDiscrepancy', () => ({
-  useSyncDiscrepancy: mockDiscrepancy,
 }));
 
 const oneTask: Task = {
@@ -50,7 +46,6 @@ function captureField(): HTMLElement | null {
 describe('TaskList empty-space capture (Unit)', () => {
   beforeEach(() => {
     mockUseTasks.mockReset();
-    mockDiscrepancy.mockReturnValue({ count: 0, level: 'ok' });
   });
 
   it('starts a new task when the space below the rows is tapped', async () => {
@@ -81,19 +76,6 @@ describe('TaskList empty-space capture (Unit)', () => {
     // Arrange
     withTasks([oneTask]);
     render(<TaskList selecting />);
-
-    // Act
-    await userEvent.click(emptySpace());
-
-    // Assert
-    expect(captureField()).not.toBeInTheDocument();
-  });
-
-  it('does nothing past the offline write ceiling, where the (+) is disabled too', async () => {
-    // Arrange
-    mockDiscrepancy.mockReturnValue({ count: 999, level: 'ceiling' });
-    withTasks([oneTask]);
-    render(<TaskList />);
 
     // Act
     await userEvent.click(emptySpace());

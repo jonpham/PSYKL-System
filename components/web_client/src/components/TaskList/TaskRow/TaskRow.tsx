@@ -4,13 +4,8 @@ import type { PointerEvent, ReactNode } from 'react';
 import { useRef } from 'react';
 
 import { DeletePane, SwipeRail } from './SwipeRail';
-import { useDelayedFlag } from './useDelayedFlag';
 import type { RowSwipe as RowSwipeActions } from './useRowSwipe';
 import { useRowSwipe } from './useRowSwipe';
-
-// Only surface the pending-sync affordance once a row has been unsynced for this
-// long, so fast online syncs don't flash a distracting dimmed row + dot.
-const PENDING_AFFORDANCE_DELAY_MS = 2000;
 
 interface RowSwipe extends RowSwipeActions {
   /** Accessible name of the cover that takes a tap while the rail is open. */
@@ -39,7 +34,6 @@ interface TaskRowProps {
   focused?: boolean;
   /** The row is under the user's finger in a re-order drag. */
   isDragging?: boolean;
-  isPending?: boolean;
   onCheckboxClick?: () => void;
   /** Starts a pointer drag from the handle; absent when the row cannot move. */
   onDragStart?: (event: PointerEvent<HTMLButtonElement>) => void;
@@ -62,7 +56,7 @@ interface TaskRowProps {
 
 /**
  * The presentation shell every task row shares: the row box, the leading mark,
- * a title slot, the pending affordance, and the re-order handle.
+ * a title slot, and the re-order handle.
  *
  * The trailing column is shared: it holds the re-order handle in selection
  * mode and a per-row control (the details button) outside it.
@@ -86,7 +80,6 @@ export function TaskRow({
   disabled = false,
   focused = false,
   isDragging = false,
-  isPending = false,
   onCheckboxClick,
   onDragStart,
   onReorder,
@@ -96,7 +89,6 @@ export function TaskRow({
   title,
   titleText,
 }: TaskRowProps) {
-  const showPending = useDelayedFlag(isPending, PENDING_AFFORDANCE_DELAY_MS);
   const rowRef = useRef<HTMLLIElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
 
@@ -109,14 +101,13 @@ export function TaskRow({
 
   return (
     <li
-      aria-label={showPending ? `${titleText} pending sync` : titleText}
+      aria-label={titleText}
       className="psykl-task-row"
       data-committing={swipe ? committing : undefined}
       data-completed={completed}
       data-dragging={isDragging}
       // Framed while the user acts on it, so its edges stay legible as it moves.
       data-focused={focused || tracking || swipe?.open === true}
-      data-pending={showPending}
       data-selected={selected}
       data-swipe-open={swipe ? swipe.open : undefined}
       data-swiping={swipe ? tracking : undefined}
@@ -163,8 +154,6 @@ export function TaskRow({
         </button>
 
         {title}
-
-        {showPending ? <span aria-label="Pending sync" className="psykl-task-row__pending" role="img" /> : null}
 
         {/* Completed rows stay ordered by when they were completed, so a drag
          * there would have nothing to mean. */}

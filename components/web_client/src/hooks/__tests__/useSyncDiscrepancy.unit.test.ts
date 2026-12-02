@@ -15,11 +15,10 @@ afterEach(async () => {
 });
 
 describe('useSyncDiscrepancy', () => {
-  it('reports the current queue depth and level, and updates on change notifications', async () => {
+  it('reports the current queue depth, and updates on change notifications', async () => {
     // Given an empty queue
     const { result } = renderHook(() => useSyncDiscrepancy());
     await waitFor(() => expect(result.current.count).toBe(0));
-    expect(result.current.level).toBe('ok');
 
     // When 25 entries are queued and a change notification fires
     for (let index = 0; index < 25; index += 1) {
@@ -39,8 +38,7 @@ describe('useSyncDiscrepancy', () => {
       await notifyTasksChanged();
     });
 
-    // Then the hook reflects the new depth and level
+    // Then the hook reflects the new depth
     await waitFor(() => expect(result.current.count).toBe(25));
-    expect(result.current.level).toBe('nag');
   });
 });

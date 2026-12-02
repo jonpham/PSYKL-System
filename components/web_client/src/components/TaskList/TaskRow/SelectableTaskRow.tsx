@@ -7,7 +7,6 @@ interface SelectableTaskRowProps {
   /** A batch is in flight: the row cannot be pooled, unpooled, or moved. */
   disabled?: boolean;
   isDragging?: boolean;
-  isPending?: boolean;
   onDragStart?: (event: PointerEvent<HTMLButtonElement>) => void;
   onReorder?: (delta: -1 | 1) => void;
   onToggleSelect: () => void;
@@ -24,7 +23,6 @@ interface SelectableTaskRowProps {
 export function SelectableTaskRow({
   disabled = false,
   isDragging = false,
-  isPending = false,
   onDragStart,
   onReorder,
   onToggleSelect,
@@ -40,7 +38,6 @@ export function SelectableTaskRow({
       disabled={disabled}
       completed={task.completed_at !== null}
       isDragging={isDragging}
-      isPending={isPending}
       onCheckboxClick={onToggleSelect}
       onDragStart={onDragStart}
       onReorder={onReorder}

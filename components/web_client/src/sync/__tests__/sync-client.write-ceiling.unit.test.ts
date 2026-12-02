@@ -7,7 +7,6 @@ import type { List } from '../../api/client';
 import type { EntityApiResult } from '../../api/tasks.api-client';
 import { enqueueSyncOp, listSyncQueue } from '../../db/idb';
 import { createSyncClient } from '../sync-client';
-import { SyncWriteCeilingError, WRITE_CEILING } from '../sync-discrepancy';
 
 const databaseName = 'psykl';
 
@@ -15,10 +14,10 @@ afterEach(async () => {
   await deleteDB(databaseName);
 });
 
-describe('SyncClient write ceiling', () => {
-  it('refuses a new write once the queue is at the ceiling', async () => {
-    // Given a queue already at WRITE_CEILING entries
-    for (let index = 0; index < WRITE_CEILING; index += 1) {
+describe('SyncClient with many queued changes', () => {
+  it('still accepts a new write when 100 changes already wait', async () => {
+    // Given 100 queued changes
+    for (let index = 0; index < 100; index += 1) {
       await enqueueSyncOp({
         id: `seed-${index}`,
         entity_type: 'list',
@@ -41,8 +40,8 @@ describe('SyncClient write ceiling', () => {
     // When creating one more
     const attempt = client.create('list-new', {}, { id: 'list-new' } as unknown as List);
 
-    // Then it's refused and the queue does not grow
-    await expect(attempt).rejects.toThrow(SyncWriteCeilingError);
-    await expect(listSyncQueue()).resolves.toHaveLength(WRITE_CEILING);
+    // Then it is queued like any other
+    await expect(attempt).resolves.not.toThrow();
+    await expect(listSyncQueue()).resolves.toHaveLength(101);
   });
 });

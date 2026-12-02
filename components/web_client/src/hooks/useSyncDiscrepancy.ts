@@ -1,20 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { listSyncQueue } from '../db/idb';
-import { type SyncDiscrepancyLevel, syncDiscrepancyLevel } from '../sync/sync-discrepancy';
 import { subscribeToListChanges } from './useLists';
 import { subscribeToTaskChanges } from './useTasks';
 
 /**
  * Tracks how many local changes are queued for sync but haven't reached the
  * server yet — the gap ("discrepancy") between what this device has done
- * and what the server has confirmed. Drives the offline UI: a banner nags
- * the user once enough changes pile up, and new writes are refused past a
- * hard ceiling (see sync/sync-discrepancy.ts's thresholds).
+ * and what the server has confirmed. Feeds `useSyncState` until Offline Mode
+ * runs on RxDB replication (Spec 7, DevTask 21).
  */
 interface UseSyncDiscrepancyResult {
   count: number;
-  level: SyncDiscrepancyLevel;
 }
 
 function useSyncDiscrepancy(): UseSyncDiscrepancyResult {
@@ -49,7 +46,7 @@ function useSyncDiscrepancy(): UseSyncDiscrepancyResult {
     };
   }, [reload]);
 
-  return { count, level: syncDiscrepancyLevel(count) };
+  return { count };
 }
 
 export { useSyncDiscrepancy };

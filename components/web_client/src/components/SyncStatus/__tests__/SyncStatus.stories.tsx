@@ -16,7 +16,7 @@ export default meta;
 type Story = StoryObj<typeof SyncStatus>;
 
 export const Clear: Story = {
-  args: { active: false, failedCount: 0, onOpen: fn(), queuedCount: 0 },
+  args: { active: false, onOpen: fn(), state: 'synced' },
   play: async ({ canvasElement }) => {
     // Arrange
     const canvas = within(canvasElement);
@@ -27,7 +27,7 @@ export const Clear: Story = {
 };
 
 export const NeedsAttention: Story = {
-  args: { active: false, failedCount: 1, onOpen: fn(), queuedCount: 3 },
+  args: { active: false, onOpen: fn(), state: 'waiting' },
   play: async ({ args, canvasElement }) => {
     // Arrange
     const canvas = within(canvasElement);
