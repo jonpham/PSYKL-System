@@ -3,10 +3,10 @@ import type { RxCollection } from 'rxdb';
 
 import type { List, Task } from '../../api/client';
 import { DEFAULT_LIST_ID } from '../default-list';
-import { type OfflineDatabase, openOfflineDatabase } from './database';
+import type { OfflineDatabase } from './database';
 import { nextPosition, positionBetween } from './positions';
 import { remotes } from './remotes';
-import { type Remotes, type Replication, startReplication } from './replication';
+import type { Remotes, Replication } from './replication';
 import { createSyncStateTracker, type SyncState } from './sync-state';
 
 interface Snapshot<T> {
@@ -102,7 +102,10 @@ function createSyncClient({ open, remotes }: SyncClientOptions): SyncClient {
     await db.lists.insertIfNotExists(LOCAL_DEFAULT_LIST);
     return db;
   });
-  const replication: Promise<Replication> = database.then((db) => startReplication(db, remotes, tracker));
+  // Loaded on demand, like the database: RxDB stays out of the API path's bundle.
+  const replication: Promise<Replication> = database.then(async (db) =>
+    (await import('./replication')).startReplication(db, remotes, tracker),
+  );
   const lists = createStore(
     database.then((db) => db.lists),
     () => tracker.localWrite(),
@@ -144,7 +147,10 @@ let shared: SyncClient | undefined;
 
 /** The device's Sync Client, opened on first use (only ever with Offline Mode on). */
 function getSyncClient(): SyncClient {
-  shared ??= createSyncClient({ open: openOfflineDatabase, remotes });
+  shared ??= createSyncClient({
+    open: async () => (await import('./database')).openOfflineDatabase(),
+    remotes,
+  });
   return shared;
 }
 
