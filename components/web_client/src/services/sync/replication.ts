@@ -28,9 +28,11 @@ interface Replication {
   stop(): Promise<void>;
 }
 
-/** How long replication waits before retrying after an error, and how often a
- * visible tab pulls again, since the server cannot push (ruling S7-5). */
-const RETRY_MS = 30_000;
+/** How long replication waits before retrying after an error (RxDB's default;
+ * it retries at once when the browser comes back online). */
+const RETRY_MS = 5_000;
+/** How often a visible tab pulls again, since the server cannot push (ruling S7-5). */
+const REPULL_MS = 30_000;
 
 function replicate<T extends SyncedRow>(
   collection: RxCollection<T>,
@@ -77,7 +79,7 @@ function watchTriggers(reSync: () => void): () => void {
   };
   window.addEventListener('focus', reSync);
   window.addEventListener('online', reSync);
-  const interval = setInterval(onVisible, RETRY_MS);
+  const interval = setInterval(onVisible, REPULL_MS);
   return () => {
     window.removeEventListener('focus', reSync);
     window.removeEventListener('online', reSync);
