@@ -172,9 +172,9 @@ Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 
 **Files:** ~7 (`SyncView`, `SyncDestination`, `HeaderSyncStatus`, `SyncStatus`, `useSyncState` new; deletes `useFailedSyncCount`, `useSyncRecords`) + E2E.
 **Branch:** `feat/online-offline-modes-s7-dt18-sync-screen`
 
-- [ ] Step 1: Failing unit tests and stories for the three states (commit: `test: expect a one-line Sync screen`)
-- [ ] Step 2: `SyncView`, `SyncStatus`, `useSyncState` on the old queue (commit: `feat: tell the user in one line whether their changes are synced`)
-- [ ] Step 3: E2E `sync_view` rewritten; the replaced-edit test retired (commit: `test: sync screen journeys`)
+- [x] Step 1: Failing unit tests and stories for the three states (commit: `test: expect a one-line Sync screen`)
+- [x] Step 2: `SyncView`, `SyncStatus`, `useSyncState` on the old queue (commit: `feat: tell the user in one line whether their changes are synced`)
+- [x] Step 3: E2E `sync_view` rewritten; the replaced-edit test and the 25-change `offline_pressure` test retired (commit: `test: sync screen journeys`)
 
 ### DevTask 19: Retire pending-sync dots and the write ceiling
 
@@ -183,7 +183,7 @@ Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 
 
 - [ ] Step 1: Failing tests: no pending label, New Task offered at any queue length (commit: `test: expect no pending dots and no write ceiling`)
 - [ ] Step 2: Retire them (commit: `feat: retire pending-sync dots and the offline write ceiling`)
-- [ ] Step 3: Delete `offline_pressure` E2E and the pending-dot E2E test (commit: `test: drop journeys for retired sync UI`)
+- [ ] Step 3: Delete the rest of `offline_pressure` (the ceiling test) and the pending-dot E2E test (commit: `test: drop journeys for retired sync UI`)
 
 ### DevTask 20: RxDB store and replication
 
