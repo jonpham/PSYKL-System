@@ -1,3 +1,5 @@
+import { v7 as uuidv7 } from 'uuid';
+
 import type { EntityApiResult } from '../../api/tasks.api-client';
 import type { ServerRow } from './replication.pull';
 
@@ -27,6 +29,28 @@ interface PushOptions<T> {
   neverCreate?: (id: string) => boolean;
   /** Fields an edit may change; only those that changed are sent. */
   patchFields: readonly (keyof T)[];
+}
+
+/** 16 bytes from a string, the same every time (FNV-1a, four seeds). */
+function hashBytes(text: string): Uint8Array {
+  const bytes = new Uint8Array(16);
+  for (let seed = 0; seed < 4; seed += 1) {
+    let hash = 0x811c9dc5 ^ seed;
+    for (let index = 0; index < text.length; index += 1) {
+      hash = Math.imul(hash ^ text.charCodeAt(index), 0x01000193);
+    }
+    new DataView(bytes.buffer).setUint32(seed * 4, hash >>> 0);
+  }
+  return bytes;
+}
+
+/**
+ * The `Idempotency-Key` for one change: a UUID v7, as the server requires,
+ * built from the document, its write time and the change, so a retry of the
+ * same change sends the same key (ruling S7-10).
+ */
+function idempotencyKey(id: string, updatedAt: string, change: string): string {
+  return uuidv7({ msecs: Date.parse(updatedAt), random: hashBytes(`${id}:${updatedAt}:${change}`), seq: 0 });
 }
 
 /** The server refused the change; what it holds now replaces it locally. */
@@ -64,7 +88,7 @@ function differs<T extends SyncedRow>(a: T, b: T): boolean {
 function createPushHandler<T extends SyncedRow>(remote: EntityRemote<T>, options: PushOptions<T>) {
   async function pushOne({ assumedMasterState, newDocumentState }: PushRow<T>): Promise<WithDeleted<T> | null> {
     const wanted = withoutMeta(newDocumentState);
-    const key = (change: string) => `${wanted.id}:${wanted.updated_at}:${change}`;
+    const key = (change: string) => idempotencyKey(wanted.id, wanted.updated_at, change);
     if (!assumedMasterState && options.neverCreate?.(wanted.id)) {
       return null;
     }
@@ -107,5 +131,5 @@ function createPushHandler<T extends SyncedRow>(remote: EntityRemote<T>, options
   };
 }
 
-export { createPushHandler };
+export { createPushHandler, idempotencyKey };
 export type { EntityRemote, PushRow, SyncedRow, WithDeleted };
