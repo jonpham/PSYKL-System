@@ -30,7 +30,9 @@ describe('createSyncClient (Unit)', () => {
 
     // Then
     expect(client.tasks.getSnapshot().loaded).toBe(false);
-    await vi.waitFor(() => expect(client.tasks.getSnapshot().rows.map((row) => row.title)).toEqual(['post the letter']));
+    await vi.waitFor(() =>
+      expect(client.tasks.getSnapshot().rows.map((row) => row.title)).toEqual(['post the letter']),
+    );
     expect(client.tasks.getSnapshot().loaded).toBe(true);
     expect(client.lists.getSnapshot().rows.map((row) => row.title)).toEqual(['Tasks']);
   });
@@ -70,7 +72,7 @@ describe('createSyncClient (Unit)', () => {
 
     // Then
     await vi.waitFor(() => expect(client?.lists.getSnapshot().rows.map((row) => row.id)).toEqual([DEFAULT_LIST_ID]));
-    expect(client.syncState.getSnapshot()).toBe('unreachable');
+    await vi.waitFor(() => expect(client?.syncState.getSnapshot()).toBe('unreachable'));
 
     // When — it comes back with its own default list
     servers.lists.rows.push(defaultList);
