@@ -3,9 +3,7 @@ import './task-list.css';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useCompletedVisibility } from '../../hooks/useCompletedVisibility';
-import { useSyncDiscrepancy } from '../../hooks/useSyncDiscrepancy';
 import { useTasks } from '../../hooks/useTasks';
-import { useUserSettings } from '../../hooks/useUserSettings';
 import { PlusGlyph } from '../AppShell/Glyphs';
 import { CaptureRow } from './CaptureRow';
 import { EmptyState } from './EmptyState';
@@ -17,7 +15,6 @@ import { TaskListSkeleton } from './TaskListSkeleton';
 import { EditableTaskRow, SelectableTaskRow } from './TaskRow';
 import { useHandOrder } from './useHandOrder';
 import { useOpenRail } from './useOpenRail';
-import { usePendingTaskIds } from './usePendingTaskIds';
 import { useTaskSelection } from './useTaskSelection';
 
 interface TaskListProps {
@@ -34,17 +31,10 @@ interface TaskListProps {
 export function TaskList({ onCompletedCountChange, onExitSelection, selecting = false }: TaskListProps = {}) {
   const { createTask, error, loading, tasks } = useTasks();
   const [capturing, setCapturing] = useState(false);
-  // Past the offline write ceiling the device stops accepting new work rather
-  // than piling up changes it may never be able to send. With Offline Mode off
-  // nothing queues, so the queue is neither read nor a reason to refuse
-  // (Premise 3). The branch is safe: switching mode remounts the tree.
-  const { offlineMode } = useUserSettings();
-  const atCeiling = offlineMode ? useSyncDiscrepancy().level === 'ceiling' : false;
   const { showCompleted } = useCompletedVisibility();
   const listRef = useRef<HTMLUListElement>(null);
   const { draggingId, handOrder, reorder, startDrag } = useHandOrder(listRef);
   const { openRailId, setOpenRailId } = useOpenRail(selecting);
-  const pendingTaskIds = usePendingTaskIds(tasks);
 
   const completedCount = tasks.filter((task) => task.completed_at !== null).length;
   useEffect(() => {
@@ -109,7 +99,6 @@ export function TaskList({ onCompletedCountChange, onExitSelection, selecting = 
                 <SelectableTaskRow
                   disabled={busy}
                   isDragging={draggingId === task.id}
-                  isPending={pendingTaskIds.has(task.id)}
                   onDragStart={(event) => startDrag(task.id, event)}
                   onReorder={(delta) => reorder(task.id, delta)}
                   onToggleSelect={() => toggleSelected(task.id)}
@@ -118,7 +107,6 @@ export function TaskList({ onCompletedCountChange, onExitSelection, selecting = 
                 />
               ) : (
                 <EditableTaskRow
-                  isPending={pendingTaskIds.has(task.id)}
                   onRailOpenChange={(open) => setOpenRailId(open ? task.id : null)}
                   railOpen={openRailId === task.id}
                   task={task}
@@ -140,7 +128,7 @@ export function TaskList({ onCompletedCountChange, onExitSelection, selecting = 
         className="psykl-task-list__empty-space"
         onClick={() => {
           if (openRailId !== null) setOpenRailId(null);
-          else if (!selecting && !atCeiling) setCapturing(true);
+          else if (!selecting) setCapturing(true);
         }}
       />
 
@@ -155,9 +143,8 @@ export function TaskList({ onCompletedCountChange, onExitSelection, selecting = 
           />
         ) : (
           <button
-            aria-label={atCeiling ? 'Reconnect to keep adding.' : 'New Task'}
+            aria-label="New Task"
             className="psykl-task-list__capture"
-            disabled={atCeiling}
             onClick={() => setCapturing(true)}
             type="button"
           >

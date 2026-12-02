@@ -9,7 +9,6 @@ vi.mock('../../../hooks/useTasks', () => ({
 vi.mock('../../../hooks/useCompletedVisibility', () => ({
   useCompletedVisibility: () => ({ setShowCompleted: () => {}, showCompleted: true }),
 }));
-vi.mock('../../../hooks/useSyncDiscrepancy', () => ({ useSyncDiscrepancy: () => ({ count: 0, level: 'ok' }) }));
 
 describe('TaskList load error (Unit)', () => {
   it('says PSYKL cannot be reached when there is nothing to show', () => {

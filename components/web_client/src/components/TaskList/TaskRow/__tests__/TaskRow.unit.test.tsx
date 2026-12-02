@@ -36,10 +36,10 @@ const baseTask: Task = {
   list_id: null,
 };
 
-function renderRow(task: Task = baseTask, isPending = false) {
+function renderRow(task: Task = baseTask) {
   return render(
     <ul>
-      <EditableTaskRow isPending={isPending} task={task} />
+      <EditableTaskRow task={task} />
     </ul>,
   );
 }

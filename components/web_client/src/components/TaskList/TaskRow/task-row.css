@@ -7,7 +7,7 @@
   position: relative;
 }
 
-/* The trailing columns match the list header so the pending dot sits below sync. */
+/* The trailing columns match the list header. */
 .psykl-task-row__surface {
   align-items: start;
   background: var(--bg-app);
@@ -171,10 +171,6 @@
   top: 0;
 }
 
-.psykl-task-row[data-pending='true'] {
-  opacity: 0.6;
-}
-
 .psykl-task-row__checkbox {
   align-items: center;
   align-self: start;
@@ -324,20 +320,6 @@ textarea.psykl-task-row__title {
 .psykl-task-row[data-completed='true'] .psykl-task-row__title {
   color: var(--text-secondary);
   text-decoration: line-through;
-}
-
-/* Mirrors the header's trailing column so it sits under the sync control, and
- * pins to the first line of a wrapped title rather than the block centre. */
-.psykl-task-row__pending {
-  align-self: start;
-  background: var(--status-warn);
-  border-radius: 50%;
-  display: block;
-  grid-column: 3;
-  height: 8px;
-  justify-self: center;
-  margin-top: 18px;
-  width: 8px;
 }
 
 @media (prefers-reduced-motion: reduce) {

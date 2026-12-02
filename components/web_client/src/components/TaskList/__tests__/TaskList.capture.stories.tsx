@@ -90,5 +90,4 @@ export const CaptureBelowLastOpenTask: Story = {
 
 /* A failed save is not reachable through the network here: `createTask` queues
  * the write offline-first rather than throwing, so the row commits and clears.
- * The refusal path is the write ceiling, covered by e2e/offline_pressure, and
- * the rejecting-onCreate branch by CaptureRow's unit test. */
+ * The rejecting-onCreate branch is covered by CaptureRow's unit test. */

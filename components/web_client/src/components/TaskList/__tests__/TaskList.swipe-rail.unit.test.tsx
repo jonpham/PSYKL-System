@@ -12,9 +12,6 @@ vi.mock('../../../hooks/useTasks', () => ({
 vi.mock('../../../hooks/useCompletedVisibility', () => ({
   useCompletedVisibility: () => ({ setShowCompleted: () => {}, showCompleted: true }),
 }));
-vi.mock('../../../hooks/useSyncDiscrepancy', () => ({
-  useSyncDiscrepancy: () => ({ count: 0, level: 'ok' }),
-}));
 
 const ROW_WIDTH = 390;
 const RAIL_WIDTH = 176;
