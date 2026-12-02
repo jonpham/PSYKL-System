@@ -6,7 +6,11 @@ import { task } from './fixtures';
 const older = task({ id: 'b', server_updated_at: '2026-12-01T09:00:01.000Z' });
 const sameTimeLowerId = task({ id: 'a', server_updated_at: '2026-12-01T09:00:02.000Z' });
 const sameTimeHigherId = task({ id: 'c', server_updated_at: '2026-12-01T09:00:02.000Z' });
-const deleted = task({ deleted_at: '2026-12-01T09:00:03.000Z', id: 'd', server_updated_at: '2026-12-01T09:00:03.000Z' });
+const deleted = task({
+  deleted_at: '2026-12-01T09:00:03.000Z',
+  id: 'd',
+  server_updated_at: '2026-12-01T09:00:03.000Z',
+});
 
 describe('createPullHandler (Unit)', () => {
   it('returns every row in server order, with the last one as the checkpoint, on the first pull', async () => {
