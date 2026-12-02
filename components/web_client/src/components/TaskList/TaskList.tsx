@@ -79,8 +79,9 @@ export function TaskList({ onCompletedCountChange, onExitSelection, selecting = 
 
   // A failed refresh over a list the device can already show is noise: the
   // tasks on screen are real, and the banner only says the network is down.
+  // With nothing to show, one short line says why (Spec 6, S6-1).
   if (error && tasks.length === 0) {
-    return <p role="alert">{error}</p>;
+    return <p role="alert">Can&apos;t reach PSYKL.</p>;
   }
 
   const captureRow = (

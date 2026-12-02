@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 
 import type { Task } from '../api/client';
 import { listDeletedRemote } from '../api/deleted.api-client';
@@ -26,11 +26,22 @@ const NO_ROWS: DeletedRows = { lists: [], tasks: [] };
 function useRecentlyDeletedApiClient(): UseRecentlyDeletedResult {
   const { lists: listServiceClient, tasks: taskServiceClient } = useServiceClients();
   const queryClient = useQueryClient();
-  const { data = NO_ROWS } = useQuery({ queryFn: fetchDeleted, queryKey: RECENTLY_DELETED_QUERY_KEY });
+  const query = useQuery({ queryFn: fetchDeleted, queryKey: RECENTLY_DELETED_QUERY_KEY });
+  const data = query.data ?? NO_ROWS;
   const items = useMemo(() => toDeletedItems(data.tasks, data.lists), [data]);
+  // Spec 6, S6-5: one restore per item at a time. The ref guards synchronously
+  // (a second tap lands before React re-renders); the state is what the
+  // screen shows.
+  const inFlight = useRef(new Set<string>());
+  const [restoring, setRestoring] = useState<ReadonlySet<string>>(() => new Set());
 
   const restore = useCallback(
     async (item: DeletedItem): Promise<void> => {
+      if (inFlight.current.has(item.id)) {
+        return;
+      }
+      inFlight.current.add(item.id);
+      setRestoring(new Set(inFlight.current));
       const updated_at = new Date().toISOString();
       try {
         if (item.type === 'task') {
@@ -46,10 +57,22 @@ function useRecentlyDeletedApiClient(): UseRecentlyDeletedResult {
         }
         await listServiceClient.restore(item.id, { updated_at }, { ...existing, deleted_at: null });
         // The list and its items left together, so they come back together.
+        // A task the server refuses does not stop the rest; the first refusal
+        // is still reported once every task has been tried.
+        let refusal: unknown;
         for (const row of cascadedWith(existing, data.tasks)) {
-          await taskServiceClient.restore(row.id, { updated_at }, { ...row, deleted_at: null });
+          try {
+            await taskServiceClient.restore(row.id, { updated_at }, { ...row, deleted_at: null });
+          } catch (error) {
+            refusal ??= error;
+          }
+        }
+        if (refusal !== undefined) {
+          throw refusal;
         }
       } finally {
+        inFlight.current.delete(item.id);
+        setRestoring(new Set(inFlight.current));
         await Promise.all(
           [RECENTLY_DELETED_QUERY_KEY, LISTS_QUERY_KEY, TASKS_QUERY_KEY].map((queryKey) =>
             queryClient.invalidateQueries({ queryKey }),
@@ -60,7 +83,7 @@ function useRecentlyDeletedApiClient(): UseRecentlyDeletedResult {
     [data, listServiceClient, queryClient, taskServiceClient],
   );
 
-  return { items, restore };
+  return { items, restore, restoring, unreachable: query.isError && query.data === undefined };
 }
 
 async function fetchDeleted(): Promise<DeletedRows> {

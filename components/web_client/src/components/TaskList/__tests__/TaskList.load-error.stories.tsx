@@ -47,6 +47,6 @@ export const AppLoadError: Story = {
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    expect(await canvas.findByRole('alert')).toHaveTextContent(/failed to load tasks/i);
+    expect(await canvas.findByRole('alert')).toHaveTextContent("Can't reach PSYKL.");
   },
 };

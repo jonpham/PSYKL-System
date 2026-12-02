@@ -1,10 +1,11 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Fragment, type ReactNode, useCallback, useMemo, useState } from 'react';
 
 import { createServiceClients, ServiceClientsContext } from '../../hooks/useServiceClients';
 import { type UserSettings, UserSettingsContext } from '../../hooks/useUserSettings';
 import { readOfflineMode, writeOfflineMode } from '../../preferences/offlineMode';
 import { flushSyncQueue } from '../../services/flush-sync-queue';
+import { createApiQueryClient } from './apiQueryClient';
 
 /**
  * Supplies user settings and owns the data-path switch. Children are keyed on
@@ -43,10 +44,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // One cache per Offline Mode off session: the remount below drops it, so
   // turning the mode off again always starts from what the server says.
-  const queryClient = useMemo(
-    () => (offlineMode ? null : new QueryClient({ defaultOptions: { queries: { retry: 1 } } })),
-    [offlineMode],
-  );
+  const queryClient = useMemo(() => (offlineMode ? null : createApiQueryClient()), [offlineMode]);
 
   return (
     <UserSettingsContext.Provider value={settings}>
