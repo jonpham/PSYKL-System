@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **The online path copes with an unreachable server** ([#144](https://github.com/jonpham/PSYKL-System/issues/144); [PR #165](https://github.com/jonpham/PSYKL-System/pull/165), [PR #166](https://github.com/jonpham/PSYKL-System/pull/166), [PR #167](https://github.com/jonpham/PSYKL-System/pull/167); Spec integration [PR #164](https://github.com/jonpham/PSYKL-System/pull/164); [feature doc](docs/features/%5B20261201%5DGH144_online-hardening.md)). Completes `online-offline-modes` Spec 6.
+  - **Can't reach PSYKL.** A quiet ⊘ in the header while the server cannot be reached; tap it to retry. Reads also retry every 30 seconds. The task list and Recently Deleted say "Can't reach PSYKL." instead of looking empty.
+  - **Restore.** One restore per tap, and a list comes back with every task the server accepts, even when it refuses one.
+  - **Offline Mode** cannot be turned on in a browser without IndexedDB: "Not available in this browser."
+
 - **Offline Mode is off by default** ([#144](https://github.com/jonpham/PSYKL-System/issues/144); [PR #163](https://github.com/jonpham/PSYKL-System/pull/163); Spec integration [PR #162](https://github.com/jonpham/PSYKL-System/pull/162); [feature doc](docs/features/%5B20261201%5DGH144_online-by-default.md)). Completes `online-offline-modes` Spec 5.
   - **New devices work straight against the server,** with no sync control and no Sync item. A user who turned Offline Mode on or off keeps that choice.
   - **Plan change.** The rest of the initiative goes online first: harden the online path (Spec 6), then rebuild Offline Mode as a skeleton on RxDB with Dexie storage (Spec 7). See Decisions 17-19 in the initiative design.

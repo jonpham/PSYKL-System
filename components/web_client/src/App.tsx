@@ -8,6 +8,7 @@ import { HeaderSyncStatus } from './components/HeaderSyncStatus';
 import { ListMenu } from './components/ListMenu';
 import { ListsPage } from './components/ListsPage';
 import { RecentlyDeleted } from './components/RecentlyDeleted';
+import { ServerStatus } from './components/ServerStatus';
 import { SettingsView } from './components/SettingsView';
 import { SyncDestination } from './components/SyncDestination';
 import { TaskList } from './components/TaskList';
@@ -81,7 +82,11 @@ export default function App() {
       <DoneSelectingButton onClick={() => setSelecting(false)} />
     ) : destination === 'list' || destination === 'sync' ? (
       <>
-        {offlineMode ? <HeaderSyncStatus active={destination === 'sync'} onOpen={() => goTo('sync')} /> : null}
+        {offlineMode ? (
+          <HeaderSyncStatus active={destination === 'sync'} onOpen={() => goTo('sync')} />
+        ) : (
+          <ServerStatus />
+        )}
         {destination === 'list' ? (
           <ListMenu
             canDelete={activeList !== null && canDeleteList(activeList.id)}

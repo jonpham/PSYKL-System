@@ -8,7 +8,7 @@ interface RecentlyDeletedProps {
 }
 
 export function RecentlyDeleted({ open }: RecentlyDeletedProps) {
-  const { items, restore } = useRecentlyDeleted();
+  const { items, restore, restoring, unreachable } = useRecentlyDeleted();
 
   if (!open) {
     return null;
@@ -16,7 +16,9 @@ export function RecentlyDeleted({ open }: RecentlyDeletedProps) {
 
   return (
     <div aria-label="Recently Deleted" className="psykl-recently-deleted" role="region">
-      {items.length === 0 ? (
+      {unreachable ? (
+        <p className="psykl-recently-deleted__empty">Can&apos;t reach PSYKL.</p>
+      ) : items.length === 0 ? (
         <p className="psykl-recently-deleted__empty">Nothing deleted in the last 30 days.</p>
       ) : (
         <ul className="psykl-recently-deleted__rows">
@@ -31,6 +33,7 @@ export function RecentlyDeleted({ open }: RecentlyDeletedProps) {
               <button
                 aria-label={`Restore ${item.title}`}
                 className="psykl-recently-deleted__restore"
+                disabled={restoring.has(item.id)}
                 onClick={() => void restore(item)}
                 type="button"
               >

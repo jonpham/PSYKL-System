@@ -115,6 +115,63 @@ test.describe('recently deleted with Offline Mode off', () => {
     await openList(page, 'Groceries');
     await expect(page.getByRole('listitem', { name: 'Milk' })).toBeVisible();
   });
+
+  test('a user who taps Restore twice gets one restore', async ({ page }) => {
+    await page.goto('/');
+    await createTask(page, 'Milk');
+    await enterSelectionMode(page);
+    await select(page, 'Milk');
+    await page.getByRole('button', { name: 'Delete selected tasks' }).click();
+    await page.getByRole('button', { name: 'Confirm deleting 1 task' }).click();
+    await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
+    await page.getByRole('button', { name: 'Recently Deleted' }).click();
+
+    let restores = 0;
+    await page.route('**/tasks/*/restore', async (route) => {
+      restores += 1;
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      await route.continue();
+    });
+    // Two taps land before the screen can change between them.
+    await page.getByRole('button', { name: 'Restore Milk' }).evaluate((button: HTMLButtonElement) => {
+      button.click();
+      button.click();
+    });
+
+    await expect(page.getByText('Nothing deleted in the last 30 days.')).toBeVisible();
+    expect(restores).toBe(1);
+    await expectServerTaskVisible('local', 'Milk');
+  });
+
+  test('a user restores a list and every task that can come back does, even when one cannot', async ({ page }) => {
+    await createList(page, 'Groceries');
+    await openList(page, 'Groceries');
+    for (const title of ['Milk', 'Eggs', 'Bread']) {
+      await createTask(page, title);
+    }
+    await page.getByRole('button', { name: 'List options' }).click();
+    await page.getByRole('menuitem', { name: 'Delete List' }).click();
+    await page.getByRole('button', { name: 'Delete With Items' }).click();
+
+    // The server refuses the first task restore it is asked for.
+    let refused = false;
+    await page.route('**/tasks/*/restore', async (route) => {
+      if (!refused) {
+        refused = true;
+        await route.fulfill({ status: 404 });
+        return;
+      }
+      await route.continue();
+    });
+    await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
+    await page.getByRole('button', { name: 'Recently Deleted' }).click();
+    await page.getByRole('button', { name: 'Restore Groceries' }).click();
+
+    // One task stays in Recently Deleted; the list and the other two are back.
+    await expect(page.getByRole('button', { name: /^Restore (Milk|Eggs|Bread)$/ })).toHaveCount(1);
+    await openList(page, 'Groceries');
+    await expect(page.getByRole('listitem', { name: /^(Milk|Eggs|Bread)$/ })).toHaveCount(2);
+  });
 });
 
 async function expectSyncQueueEmpty(page: Page): Promise<void> {
