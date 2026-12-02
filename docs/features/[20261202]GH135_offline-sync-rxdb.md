@@ -18,6 +18,7 @@ prs:
   - https://github.com/jonpham/PSYKL-System/pull/173
   - https://github.com/jonpham/PSYKL-System/pull/174
   - https://github.com/jonpham/PSYKL-System/pull/175
+  - https://github.com/jonpham/PSYKL-System/pull/176
 completed_at: 2026-12-02
 created_at: 2026-12-02
 initiative: online-offline-modes
@@ -141,4 +142,4 @@ Splits for the ≤10-file rule: S7-9 (18/19), S7-12 (21/22), S7-14 (23/24).
 | 2026-12-02 | [#173](https://github.com/jonpham/PSYKL-System/pull/173) | DevTask 21: Sync Client over RxDB; device preferences in localStorage |
 | 2026-12-02 | [#174](https://github.com/jonpham/PSYKL-System/pull/174) | DevTask 22: run Offline Mode on RxDB replication                      |
 | 2026-12-02 | [#175](https://github.com/jonpham/PSYKL-System/pull/175) | DevTask 23: service clients for the API path only                     |
-| 2026-12-02 | DevTask 24 PR                                            | DevTask 24: remove the hand-rolled sync; close-out                    |
+| 2026-12-02 | [#176](https://github.com/jonpham/PSYKL-System/pull/176) | DevTask 24: remove the hand-rolled sync; close-out                    |
