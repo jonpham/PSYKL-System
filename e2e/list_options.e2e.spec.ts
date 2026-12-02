@@ -1,4 +1,4 @@
-import { listLocalMeta } from './helpers/idb-storage';
+import { listDeviceKeys } from './helpers/device-storage';
 import { expect, test } from './helpers/isolated-test';
 
 test.describe('list options', () => {
@@ -21,9 +21,9 @@ test.describe('list options', () => {
     await expect(page.getByRole('listitem', { name: title })).toHaveCount(0);
 
     // The row leaves on the in-memory change; the reload below only survives if
-    // the write has reached IndexedDB, so wait for it rather than racing it.
+    // the write has been stored, so wait for it rather than racing it.
     await expect
-      .poll(async () => (await listLocalMeta({ page })).filter((entry) => entry.key.startsWith('pref:show-completed:')))
+      .poll(async () => (await listDeviceKeys(page)).filter((key) => key.startsWith('pref:show-completed:')))
       .not.toHaveLength(0);
 
     // How a user likes to look at a list is remembered on this device. The menu
