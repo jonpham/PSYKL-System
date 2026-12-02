@@ -89,7 +89,7 @@ describe('TaskList empty-space capture (Unit)', () => {
     expect(captureField()).not.toBeInTheDocument();
   });
 
-  it('does nothing past the offline write ceiling, where the (+) is disabled too', async () => {
+  it('opens capture however many changes wait to sync', async () => {
     // Arrange
     mockDiscrepancy.mockReturnValue({ count: 999, level: 'ceiling' });
     withTasks([oneTask]);
@@ -99,7 +99,7 @@ describe('TaskList empty-space capture (Unit)', () => {
     await userEvent.click(emptySpace());
 
     // Assert
-    expect(captureField()).not.toBeInTheDocument();
+    expect(captureField()).toBeInTheDocument();
   });
 
   it('is not a second control for assistive tech to trip over', () => {

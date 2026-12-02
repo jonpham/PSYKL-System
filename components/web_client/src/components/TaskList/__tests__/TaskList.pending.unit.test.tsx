@@ -2,7 +2,7 @@
 // so the guard needs a real implementation present for this suite.
 import 'fake-indexeddb/auto';
 
-import { act, render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '../../../api/client';
@@ -40,16 +40,9 @@ const tasks: Task[] = [
   },
 ];
 
-/**
- * The queue-to-row plumbing for the pending affordance.
- *
- * This lives at the Unit layer on fake timers deliberately: the Storybook
- * version of it shared one browser tab with every other story, so a replay left
- * behind by an earlier story could drain the queue and the 2s threshold then
- * had to be met against a real clock on a contended runner. Neither condition
- * says anything about the behaviour under test.
- */
-describe('TaskList pending affordance (Unit)', () => {
+/** Pending-sync dots are retired (Spec 7, ruling S7-2): a row waiting to sync
+ * looks like any other. */
+describe('TaskList rows waiting to sync (Unit)', () => {
   beforeEach(() => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     mockUseTasks.mockReturnValue({ error: null, loading: false, tasks });
@@ -60,51 +53,19 @@ describe('TaskList pending affordance (Unit)', () => {
     vi.clearAllMocks();
   });
 
-  it('marks a row pending once its queued op has stood for the threshold', async () => {
+  it('never marks a row pending sync, even long after its change was queued', async () => {
     // Arrange
     mockListPending.mockResolvedValue([queuedTaskId]);
 
     // Act
     render(<TaskList />);
-    const item = await screen.findByRole('listitem', { name: /queued task/i });
+    const item = await screen.findByRole('listitem', { name: 'queued task' });
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2000);
+      await vi.advanceTimersByTimeAsync(5000);
     });
 
     // Assert
-    expect(item).toHaveAttribute('data-pending', 'true');
-    expect(within(item).getByLabelText(/pending sync/i)).toBeInTheDocument();
-  });
-
-  it('leaves a row plain while nothing is queued for it', async () => {
-    // Arrange
-    mockListPending.mockResolvedValue([]);
-
-    // Act
-    render(<TaskList />);
-    const item = await screen.findByRole('listitem', { name: /queued task/i });
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(2000);
-    });
-
-    // Assert — the affordance is for work that is stuck, not for every row
-    expect(item).toHaveAttribute('data-pending', 'false');
+    expect(item).not.toHaveAttribute('data-pending', 'true');
     expect(within(item).queryByLabelText(/pending sync/i)).not.toBeInTheDocument();
-  });
-
-  it('holds the affordance back until the threshold elapses', async () => {
-    // Arrange — a sync that lands quickly should never flash a dimmed row
-    mockListPending.mockResolvedValue([queuedTaskId]);
-
-    // Act
-    render(<TaskList />);
-    const item = await screen.findByRole('listitem', { name: /queued task/i });
-    await waitFor(() => expect(mockListPending).toHaveBeenCalled());
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(1900);
-    });
-
-    // Assert
-    expect(item).toHaveAttribute('data-pending', 'false');
   });
 });

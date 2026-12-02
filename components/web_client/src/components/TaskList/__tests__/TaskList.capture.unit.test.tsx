@@ -32,16 +32,15 @@ describe('TaskList capture (Unit)', () => {
     expect(screen.getByRole('textbox', { name: 'New task title' })).toBeInTheDocument();
   });
 
-  it('refuses new capture once the offline write ceiling is reached', () => {
-    // Arrange — the device has more queued changes than it may safely hold
+  it('offers New Task however many changes wait to sync', () => {
+    // Arrange — the old queue's ceiling is retired (Spec 7, ruling S7-2)
     mockUseSyncDiscrepancy.mockReturnValue({ count: 100, level: 'ceiling' });
 
     // Act
     render(<TaskList />);
 
-    // Assert — the control says why rather than failing silently on press
-    const add = screen.getByRole('button', { name: 'Reconnect to keep adding.' });
-    expect(add).toBeDisabled();
+    // Assert
+    expect(screen.getByRole('button', { name: 'New Task' })).toBeEnabled();
   });
 
   it('keeps capture open with Offline Mode off, however many changes wait in the sync queue', () => {
