@@ -69,8 +69,8 @@ Soft delete stays a field (`deleted_at`), as on the server, so Recently Deleted 
 
 No API surface. Replication uses today's endpoints (ruling S7-5):
 
-- **Pull:** `GET /lists`, `GET /deleted` (deleted lists) and `GET /tasks?include_deleted=true`; the handler keeps rows whose `(updated_at, id)` is past the checkpoint, sorted, up to the batch size.
-- **Push:** per changed document: new → `POST`; `deleted_at` null→set → `DELETE`; set→null → `POST …/restore`; otherwise `PATCH` with the client `updated_at` (the server already keeps the newer write). Each request carries an `Idempotency-Key` of `{id}:{revision}`. When the server's answer differs from what was sent, or it refuses (4xx), the server's current row is returned as the conflict and the local document takes it (RxDB's default conflict handler).
+- **Pull:** `GET /lists`, `GET /deleted` (deleted lists) and `GET /tasks?include_deleted=true`; the handler keeps rows whose `(server_updated_at, id)` is past the checkpoint, sorted, up to the batch size. `server_updated_at` is the server's own clock and moves on every write, delete and restore (checked in DevTask 20).
+- **Push:** per changed document: new → `POST`; `deleted_at` null→set → `DELETE`; set→null → `POST …/restore`; otherwise `PATCH` with the client `updated_at` (the server already keeps the newer write). Each request carries an `Idempotency-Key` of `{id}:{updated_at}:{change}` (ruling S7-10). When the server's answer differs from what was sent, or it refuses (4xx), the server's current row is returned as the conflict and the local document takes it (RxDB's default conflict handler).
 - A checkpoint ("changed since") endpoint is **not** built; it is proposed to the operator once full pulls are measurably slow.
 
 ## Visual Artifact
@@ -100,7 +100,7 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 - Dependencies: `rxdb@^17.6.0`, `rxjs@^7.8.2` (Dexie comes with RxDB's `storage-dexie`). Dev-mode plugin in development builds only.
 - `src/services/sync/database.ts`: `openOfflineDatabase(): Promise<OfflineDatabase>`: deletes the old `psykl` IDB database once, then creates `psykl-offline` with `lists` and `tasks`, `multiInstance: true`.
 - `src/services/sync/schema.ts`: the two RxDB schemas.
-- `src/services/sync/replication.ts`: `startReplication(db, api): Replication` for both collections, with the pull and push handlers above, `retryTime` 30 s, `waitForLeadership: true`. Re-sync on window focus, the `online` event, and every 30 s while visible (replaces `sync/page-triggers.ts`).
+- `src/services/sync/replication.ts`: `startReplication(db, remotes, tracker): Replication` for both collections (handlers in `replication.pull.ts`/`replication.push.ts`, endpoint adapters in `remotes.ts`), with the pull and push handlers above, `retryTime` 30 s, `waitForLeadership: true`. Re-sync on window focus, the `online` event, and every 30 s while visible (replaces `sync/page-triggers.ts`).
 - `src/services/sync/sync-state.ts`: `SyncState` from replication: `unreachable` after a pull or push error until the next success; `waiting` while a local write has not been pushed; else `synced`.
 
 ### DevTask 21: lists, tasks and Recently Deleted on RxDB
@@ -127,17 +127,17 @@ An ESLint `no-restricted-imports` rule: `rxdb*` and `rxjs*` may be imported only
 
 ### Unit tests
 
-| File                                                                                        | What it asserts                                                                                                                                                                    |
-| ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `components/SyncView/__tests__/SyncView.unit.test.tsx`                                      | Each of the three states shows its one line; no Waiting/Failed/Replaced sections.                                                                                                  |
-| `components/SyncStatus/__tests__/SyncStatus.unit.test.tsx`                                  | "Sync clear" when synced; "Sync needs attention" when waiting or unreachable.                                                                                                      |
-| `services/sync/__tests__/replication.pull.unit.test.ts`                                     | Rows past the checkpoint only, in `(updated_at, id)` order, at most a batch; deleted lists and tasks arrive with `deleted_at`.                                                     |
-| `services/sync/__tests__/replication.push.unit.test.ts`                                     | New → POST, delete → DELETE, undelete → restore, edit → PATCH; idempotency key `{id}:{revision}`; server row returned as conflict when it differs or on 4xx; network error throws. |
-| `services/sync/__tests__/sync-state.unit.test.ts`                                           | synced → waiting on local write → synced after push; unreachable after an error until the next success.                                                                            |
-| `services/sync/__tests__/sync-client.unit.test.ts` (`fake-indexeddb`)                       | Snapshot updates after a write; provisional position after the last list; local default list created once and replaced by the pulled one; `flush` resolves on timeout.             |
-| `services/sync/__tests__/database.unit.test.ts` (`fake-indexeddb`)                          | Opening deletes an existing `psykl` database and keeps `psykl-offline`.                                                                                                            |
-| `hooks/__tests__/useTasks.sync.unit.test.tsx`, `useLists.sync…`, `useRecentlyDeleted.sync…` | Rewritten against the Sync Client; same result type as the API path (Decision 1).                                                                                                  |
-| `preferences/__tests__/deviceStore.unit.test.ts`                                            | Reads and writes `localStorage` only.                                                                                                                                              |
+| File                                                                                        | What it asserts                                                                                                                                                                               |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/SyncView/__tests__/SyncView.unit.test.tsx`                                      | Each of the three states shows its one line; no Waiting/Failed/Replaced sections.                                                                                                             |
+| `components/SyncStatus/__tests__/SyncStatus.unit.test.tsx`                                  | "Sync clear" when synced; "Sync needs attention" when waiting or unreachable.                                                                                                                 |
+| `services/sync/__tests__/replication.pull.unit.test.ts`                                     | Rows past the checkpoint only, in `(server_updated_at, id)` order, at most a batch; deleted lists and tasks arrive with `deleted_at`.                                                         |
+| `services/sync/__tests__/replication.push.unit.test.ts`                                     | New → POST, delete → DELETE, undelete → restore, edit → PATCH; idempotency key `{id}:{updated_at}:{change}`; server row returned as conflict when it differs or on 4xx; network error throws. |
+| `services/sync/__tests__/sync-state.unit.test.ts`                                           | synced → waiting on local write → synced after push; unreachable after an error until the next success.                                                                                       |
+| `services/sync/__tests__/sync-client.unit.test.ts` (`fake-indexeddb`)                       | Snapshot updates after a write; provisional position after the last list; local default list created once and replaced by the pulled one; `flush` resolves on timeout.                        |
+| `services/sync/__tests__/database.unit.test.ts` (`fake-indexeddb`)                          | Opening deletes an existing `psykl` database and keeps `psykl-offline`.                                                                                                                       |
+| `hooks/__tests__/useTasks.sync.unit.test.tsx`, `useLists.sync…`, `useRecentlyDeleted.sync…` | Rewritten against the Sync Client; same result type as the API path (Decision 1).                                                                                                             |
+| `preferences/__tests__/deviceStore.unit.test.ts`                                            | Reads and writes `localStorage` only.                                                                                                                                                         |
 
 ### Integration tests
 
@@ -187,13 +187,13 @@ Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 
 
 ### DevTask 20: RxDB store and replication
 
-**Files:** ~5 (`services/sync/database.ts`, `schema.ts`, `replication.ts`, `sync-state.ts`, `index.ts`) + `package.json`, ESLint rule.
+**Files:** 7 (`services/sync/database.ts`, `schema.ts`, `replication.ts`, `replication.pull.ts`, `replication.push.ts`, `remotes.ts`, `sync-state.ts`) + `package.json`, ESLint rule. Nothing imports them yet, so the bundle is unchanged until DevTask 21.
 **Branch:** `feat/online-offline-modes-s7-dt20-rxdb-replication`
 
-- [ ] Step 1: Failing unit tests for pull, push, state and database (commit: `test: expect RxDB replication against today's endpoints`)
-- [ ] Step 2: Dependencies, database and schemas (commit: `feat: open an RxDB store on Dexie for Offline Mode`)
-- [ ] Step 3: Replication and sync state (commit: `feat: replicate lists and tasks with the server`)
-- [ ] Step 4: Import-boundary lint rule; record the bundle-size change in the PR (commit: `chore: keep RxDB inside services/sync`)
+- [x] Step 1: Failing unit tests for pull, push, state and database (commit: `test: expect RxDB replication against today's endpoints`)
+- [x] Step 2: Dependencies, database and schemas (commit: `feat: open an RxDB store on Dexie for Offline Mode`)
+- [x] Step 3: Pull/push handlers, replication against real RxDB, endpoint adapters, sync state (commits: `feat: map RxDB pulls and pushes to today's endpoints`, `test: expect lists and tasks to replicate with the server`, `feat: replicate lists and tasks with the server`)
+- [x] Step 4: Import-boundary lint rule (commit: `chore: keep RxDB inside services/sync`). Bundle size is measured in DevTask 21, when the store is first loaded.
 
 ### DevTask 21: Lists, tasks and Recently Deleted on RxDB
 
@@ -239,6 +239,8 @@ Operator, 2026-12-01 ("recommended"):
 Drafting rulings (mine, open to review):
 
 - **S7-9** DevTask 18 split into 18 (screen) and 19 (pending dots, ceiling), as the spec allowed when it passed 10 files; later DevTasks renumbered 20-22.
+- **S7-10** Idempotency keys are `{id}:{updated_at}:{change}`: RxDB's push rows carry no revision, and each local write sets a new `updated_at`.
+- **S7-11** Development builds wrap storage in RxDB's Ajv schema validator, which dev-mode requires; production loads neither.
 
 - **S7-6** RxDB database is named `psykl-offline`, so deleting `psykl` can never touch it.
 - **S7-7** Conflicts take the server's row: the server already keeps the newer `updated_at`, so "newer edit wins" holds without a client conflict handler. A refused write (4xx) is dropped silently, matching the API path (Spec 4).
@@ -249,10 +251,10 @@ Drafting rulings (mine, open to review):
 ## Open Questions / Risks
 
 - **Bundle size:** RxDB, Dexie and RxJS add weight to a PWA that also serves the API path. Mitigation: the sync path's modules load with a dynamic `import()` only when Offline Mode is on; DevTask 20 reports the gzip delta.
-- **Delete and restore must move `updated_at`** for the checkpoint to see them. DevTask 20 checks `service-task`; if not, the checkpoint uses `max(updated_at, deleted_at)`.
+- ~~Delete and restore must move `updated_at`~~ Resolved in DevTask 20: the checkpoint uses `server_updated_at`, which every write moves.
 - **Purged rows** (gone from the server after 30 days) stay in the local store; Recently Deleted's 30-day filter hides them. Known gap.
 - **Full pulls** grow with the data; fine for one user, measured in DevTask 20.
-- `fake-indexeddb` with RxDB's Dexie storage in Vitest is unproven here; fallback is RxDB's memory storage in unit tests only.
+- ~~`fake-indexeddb` with RxDB's Dexie storage in Vitest is unproven~~ Works (DevTask 20).
 - The flaky `App.selection` unit test (about 1 in 3) is unrelated and stays a known gap.
 
 ---
