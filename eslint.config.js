@@ -84,7 +84,15 @@ export default [
     // the only sanctioned seam, so deleting an experiment can never break the
     // production app.
     files: ['components/*/src/**/*.{ts,tsx}'],
-    ignores: ['components/*/src/experiment/**', ...syncSeamFiles, ...syncStoreFiles],
+    ignores: ['components/*/src/experiment/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [experimentBoundary] }],
+    },
+  },
+  {
+    // web_client only: service-task uses RxJS through NestJS.
+    files: ['components/web_client/src/**/*.{ts,tsx}'],
+    ignores: ['components/web_client/src/experiment/**', ...syncSeamFiles, ...syncStoreFiles],
     rules: {
       'no-restricted-imports': ['error', { patterns: [experimentBoundary, rxdbBoundary, syncServiceBoundary] }],
     },
