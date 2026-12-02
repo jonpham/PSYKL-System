@@ -26,6 +26,5 @@ function useLists(): UseListsResult {
 
 // Sync-store helpers re-exported so existing importers keep working; they move
 // to their sync-only consumers when sync goes behind services (Decision 8).
-export { notifyListSubscribers, resetUseListsForTest, subscribeToListChanges } from './useLists.sync';
 export { useLists };
 export type { UseListsResult };

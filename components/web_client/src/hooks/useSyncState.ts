@@ -1,33 +1,12 @@
 import { useSyncExternalStore } from 'react';
 
-import { useSyncDiscrepancy } from './useSyncDiscrepancy';
+import { getSyncClient } from '../services/sync/sync-client';
+import type { SyncState } from '../services/sync/sync-state';
 
-type SyncState = 'synced' | 'unreachable' | 'waiting';
-
-function subscribeToConnectivity(onChange: () => void): () => void {
-  window.addEventListener('online', onChange);
-  window.addEventListener('offline', onChange);
-  return () => {
-    window.removeEventListener('online', onChange);
-    window.removeEventListener('offline', onChange);
-  };
-}
-
-function isOnline(): boolean {
-  return navigator.onLine;
-}
-
-/**
- * Whether this device's changes have reached the server. Reads the old sync
- * queue until Offline Mode runs on RxDB replication (Spec 7, DevTask 21).
- */
+/** Whether this device's changes have reached the server (Spec 7, ruling S7-2). */
 function useSyncState(): SyncState {
-  const { count } = useSyncDiscrepancy();
-  const online = useSyncExternalStore(subscribeToConnectivity, isOnline);
-  if (count === 0) {
-    return 'synced';
-  }
-  return online ? 'waiting' : 'unreachable';
+  const { syncState } = getSyncClient();
+  return useSyncExternalStore(syncState.subscribe, syncState.getSnapshot);
 }
 
 export { useSyncState };

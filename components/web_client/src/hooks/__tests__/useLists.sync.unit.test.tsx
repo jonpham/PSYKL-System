@@ -72,4 +72,21 @@ describe('useListsSyncClient (Unit)', () => {
     // Assert
     expect(result.current.lists.map((each) => each.title)).toEqual(['Tasks']);
   });
+
+  it('re-orders even when two lists already share a position', async () => {
+    // Arrange
+    await startFakeSync({
+      lists: [serverDefaultList, list({ position: 'a1' }), list({ id: 'list-3', position: 'a1', title: 'Errands' })],
+    });
+    const { result } = renderHook(() => useListsSyncClient());
+    await waitFor(() => expect(result.current.lists).toHaveLength(3));
+    const [tasks, first, second] = result.current.lists as [List, List, List];
+
+    // Act — between two lists with the same position, no key fits without respacing
+    await act(() => result.current.moveList(tasks.id, first, second));
+
+    // Assert
+    expect(result.current.lists.map((each) => each.id)).toEqual([first.id, tasks.id, second.id]);
+    expect(new Set(result.current.lists.map((each) => each.position)).size).toBe(3);
+  });
 });

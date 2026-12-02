@@ -2,8 +2,7 @@ import type { Preview } from '@storybook/react';
 import { configure } from '@storybook/test';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 
-import { resetUseListsForTest } from '../src/hooks/useLists';
-import { resetUseTasksForTest } from '../src/hooks/useTasks';
+import { setSyncClientForTest } from '../src/services/sync/sync-client';
 import { clearLocalDatabase } from '../src/test/local-database';
 import { handlers, resetStore } from '../src/test/msw-handlers';
 
@@ -45,8 +44,7 @@ const preview: Preview = {
       // Each story starts with a clean in-memory task store so play functions
       // are deterministic, mirroring the Vitest `beforeEach(resetStore)` setup.
       resetStore();
-      resetUseTasksForTest();
-      resetUseListsForTest();
+      await setSyncClientForTest(undefined);
       await clearLocalDatabase();
       return {};
     },

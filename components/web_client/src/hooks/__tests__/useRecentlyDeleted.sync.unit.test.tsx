@@ -30,8 +30,8 @@ describe('useRecentlyDeletedSyncClient (Unit)', () => {
     // Arrange
     const { client, servers } = await startFakeSync({ lists: [serverDefaultList, groceries], tasks: [milk] });
     const { result } = renderHook(() => useRecentlyDeletedSyncClient());
-    await waitFor(() => expect(result.current.items.map((item) => item.title)).toEqual(['Groceries']));
-    const [item] = result.current.items;
+    await waitFor(() => expect(result.current.items.map((item) => item.title).sort()).toEqual(['Groceries', 'milk']));
+    const item = result.current.items.find((each) => each.type === 'list');
 
     // Act
     await act(() => result.current.restore(item!));

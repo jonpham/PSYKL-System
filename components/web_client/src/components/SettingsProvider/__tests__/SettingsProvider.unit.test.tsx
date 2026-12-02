@@ -1,16 +1,16 @@
 import 'fake-indexeddb/auto';
 
 import { act, render, screen, waitFor } from '@testing-library/react';
-import { deleteDB } from 'idb';
 import { http, HttpResponse } from 'msw';
 import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { resetUseListsForTest, useLists } from '../../../hooks/useLists';
+import { useLists } from '../../../hooks/useLists';
 import { type UserSettings, useUserSettings } from '../../../hooks/useUserSettings';
 import { readOfflineMode, writeOfflineMode } from '../../../preferences/offlineMode';
 import { DEFAULT_LIST_ID } from '../../../services/default-list';
 import { server } from '../../../test/setup';
+import { stopFakeSync } from '../../../test/sync-client';
 import { SettingsProvider } from '../SettingsProvider';
 
 const { mockFlushSyncQueue } = vi.hoisted(() => ({ mockFlushSyncQueue: vi.fn(() => Promise.resolve()) }));
@@ -32,8 +32,7 @@ afterEach(async () => {
   localStorage.clear();
   onMount.mockClear();
   mockFlushSyncQueue.mockClear();
-  resetUseListsForTest();
-  await deleteDB('psykl');
+  await stopFakeSync();
 });
 
 function ListTitles() {

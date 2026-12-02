@@ -1,20 +1,11 @@
 import 'fake-indexeddb/auto';
 
 import { render, screen } from '@testing-library/react';
-import { deleteDB } from 'idb';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Task } from '../../../../api/client';
-import { putTask } from '../../../../db/idb';
-import { resetUseTasksForTest } from '../../../../hooks/useTasks';
+import { startFakeSync, stopFakeSync } from '../../../../test/sync-client';
 import { EditableTaskRow } from '../EditableTaskRow';
-
-const mockReplay = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
-
-vi.mock('../../../../sync/replay', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../sync/replay')>();
-  return { ...actual, replay: mockReplay };
-});
 
 const baseTask: Task = {
   id: '01940000-0000-7000-8000-0000000000b1',
@@ -37,14 +28,11 @@ function renderRow(task: Task = baseTask) {
 }
 
 beforeEach(async () => {
-  mockReplay.mockResolvedValue(undefined);
-  await putTask(baseTask);
+  await startFakeSync({ tasks: [baseTask] });
 });
 
 afterEach(async () => {
-  mockReplay.mockReset();
-  resetUseTasksForTest();
-  await deleteDB('psykl');
+  await stopFakeSync();
 });
 
 describe('TaskRow presentation (Unit)', () => {

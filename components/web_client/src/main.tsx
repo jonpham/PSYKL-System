@@ -5,7 +5,6 @@ import ReactDOM from 'react-dom/client';
 
 import { applyStoredPreferences } from './preferences/bootstrap';
 import { Root } from './Root';
-import { registerPageSyncTriggers } from './sync/page-triggers';
 
 const root = document.getElementById('root');
 if (!root) {
@@ -13,7 +12,6 @@ if (!root) {
 }
 
 void applyStoredPreferences();
-registerPageSyncTriggers();
 registerServiceWorker();
 
 ReactDOM.createRoot(root).render(

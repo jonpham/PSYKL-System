@@ -93,4 +93,16 @@ describe('useTasksSyncClient (Unit)', () => {
     // Assert
     expect(result.current.tasks).toEqual([]);
   });
+
+  it('puts a task captured before any list is open into Tasks', async () => {
+    // Arrange
+    await startFakeSync();
+    const { result } = renderHook(() => useTasksSyncClient());
+
+    // Act
+    const created = await act(() => result.current.createTask('water the plants'));
+
+    // Assert
+    expect(created.list_id).toBe(DEFAULT_LIST_ID);
+  });
 });
