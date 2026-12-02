@@ -1,4 +1,4 @@
-import { listLocalMeta } from './helpers/idb-storage';
+import { readDeviceValue } from './helpers/device-storage';
 import { expect, test } from './helpers/isolated-test';
 
 const MARK = '.psykl-brand-mark';
@@ -104,9 +104,7 @@ test.describe('app identity', () => {
       await expect(page.locator(installedIcon)).toHaveAttribute('href', '/apple-touch-icon-dark.png');
       // The choice is applied to the document before it is persisted, so wait
       // for the write rather than racing the reload against it.
-      await expect
-        .poll(async () => (await listLocalMeta({ page })).find((entry) => entry.key === 'pref:appearance')?.value)
-        .toBe('dark');
+      await expect.poll(() => readDeviceValue(page, 'pref:appearance')).toBe('dark');
 
       // A cold load must settle the icon without the user visiting Settings:
       // Add to Home Screen can happen at any moment.

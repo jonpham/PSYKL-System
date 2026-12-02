@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { listLocalMeta } from './helpers/idb-storage';
+import { listDeviceKeys } from './helpers/device-storage';
 import { expect, test } from './helpers/isolated-test';
 import { expectServerTaskVisible } from './helpers/multi-device';
 import { createTask } from './helpers/selection';
@@ -179,5 +179,5 @@ async function serveWebVersion(page: Page, commit: string, options: { untilReloa
 }
 
 async function expectStored(page: Page, key: string): Promise<void> {
-  await expect.poll(async () => (await listLocalMeta({ page })).map((entry) => entry.key)).toContain(key);
+  await expect.poll(() => listDeviceKeys(page)).toContain(key);
 }
