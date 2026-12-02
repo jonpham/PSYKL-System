@@ -40,7 +40,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     [offlineMode, sendingChanges, setOfflineMode],
   );
 
-  const clients = useMemo(() => createServiceClients(offlineMode), [offlineMode]);
+  const clients = useMemo(() => createServiceClients(), []);
 
   // One cache per Offline Mode off session: the remount below drops it, so
   // turning the mode off again always starts from what the server says.

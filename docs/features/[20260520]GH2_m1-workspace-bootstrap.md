@@ -49,11 +49,13 @@ As a developer, I want to clone the PSYKL-System monorepo and run `pnpm install`
 **Manual verification**
 
 Setup / Preconditions:
+
 - Node 24 LTS is active.
 - Corepack is enabled.
 - The repo is checked out from `main`.
 
 Steps:
+
 1. Run `pnpm install`.
 2. Run `pnpm --filter @psykl/shared-types test:unit`.
 3. Run `pnpm --filter @psykl/shared-types typecheck`.
@@ -86,8 +88,8 @@ Expectation: a fresh checkout installs cleanly, builds shared types, and exposes
 
 ## Change Log
 
-| Date | PR | Summary |
-| ---- | -- | ------- |
+| Date       | PR                                                     | Summary                                                                                                   |
+| ---------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
 | 2026-05-21 | [#10](https://github.com/jonpham/PSYKL-System/pull/10) | Added root pnpm workspace scaffold, Node/pnpm pins, repository baseline files, MIT license, and lockfile. |
-| 2026-05-21 | [#11](https://github.com/jonpham/PSYKL-System/pull/11) | Added `@psykl/shared-types` package with Task Zod schemas, OpenAPI builder, and unit tests. |
-| 2026-05-22 | [#13](https://github.com/jonpham/PSYKL-System/pull/13) | Landed the completed workspace bootstrap stack on `main`. |
+| 2026-05-21 | [#11](https://github.com/jonpham/PSYKL-System/pull/11) | Added `@psykl/shared-types` package with Task Zod schemas, OpenAPI builder, and unit tests.               |
+| 2026-05-22 | [#13](https://github.com/jonpham/PSYKL-System/pull/13) | Landed the completed workspace bootstrap stack on `main`.                                                 |

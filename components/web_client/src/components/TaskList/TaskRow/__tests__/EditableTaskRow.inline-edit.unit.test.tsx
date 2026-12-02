@@ -2,22 +2,11 @@ import 'fake-indexeddb/auto';
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { deleteDB } from 'idb';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { Task } from '../../../../api/client';
-import { listTasks, putTask } from '../../../../db/idb';
-import { resetUseTasksForTest } from '../../../../hooks/useTasks';
+import { startFakeSync, stopFakeSync } from '../../../../test/sync-client';
 import { EditableTaskRow } from '../EditableTaskRow';
-
-const mockReplay = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
-
-vi.mock('../../../../sync/replay', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../sync/replay')>();
-  return { ...actual, replay: mockReplay };
-});
-
-const databaseName = 'psykl';
 
 const baseTask: Task = {
   id: '01940000-0000-7000-8000-0000000000b1',
@@ -31,15 +20,14 @@ const baseTask: Task = {
   list_id: null,
 };
 
+let sync: Awaited<ReturnType<typeof startFakeSync>>;
+
 beforeEach(async () => {
-  mockReplay.mockResolvedValue(undefined);
-  await putTask(baseTask);
+  sync = await startFakeSync({ tasks: [baseTask] });
 });
 
 afterEach(async () => {
-  mockReplay.mockReset();
-  resetUseTasksForTest();
-  await deleteDB(databaseName);
+  await stopFakeSync();
 });
 
 function renderRow() {
@@ -98,7 +86,7 @@ describe('EditableTaskRow inline title editing (Unit)', () => {
     // Assert — the field closed and the committed title carries no newline
     expect(screen.queryByRole('textbox', { name: /edit title/i })).not.toBeInTheDocument();
     await waitFor(async () => {
-      expect(await listTasks()).toEqual([expect.objectContaining({ title: 'call the vet' })]);
+      expect(sync.client.tasks.getSnapshot().rows).toEqual([expect.objectContaining({ title: 'call the vet' })]);
     });
   });
 });

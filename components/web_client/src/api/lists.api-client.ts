@@ -49,9 +49,14 @@ async function deleteListRemote(
   return { data, error, status: response.status };
 }
 
-async function restoreListRemote(id: string, idempotencyKey: string): Promise<EntityApiResult<List>> {
+/** `updatedAt` defaults to now; replication passes the document's own time so a retry repeats the same request. */
+async function restoreListRemote(
+  id: string,
+  idempotencyKey: string,
+  updatedAt = new Date().toISOString(),
+): Promise<EntityApiResult<List>> {
   const { data, error, response } = await apiClient.POST('/lists/{id}/restore', {
-    body: { updated_at: new Date().toISOString() } satisfies ListRestoreInput,
+    body: { updated_at: updatedAt } satisfies ListRestoreInput,
     params: { ...taskMutationRequestParams(idempotencyKey).params, path: { id } },
   });
   return { data, error, status: response.status };

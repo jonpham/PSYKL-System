@@ -13,7 +13,7 @@ function remote(overrides: Partial<EntityRemote<Task>> = {}) {
     listAll: vi.fn(() => Promise.resolve([] as Task[])),
     patch: vi.fn((id: string, changes: Partial<Task>) => answer(task({ id, ...changes }))),
     remove: vi.fn((doc: Task) => answer(doc)),
-    restore: vi.fn((id: string) => answer(task({ id }))),
+    restore: vi.fn((doc: Task) => answer({ ...doc, deleted_at: null })),
     ...overrides,
   };
 }
@@ -79,7 +79,10 @@ describe('createPushHandler (Unit)', () => {
       task({ deleted_at: gone.deleted_at, updated_at: gone.updated_at }),
       idempotencyKey('task-1', '2026-12-01T10:00:00.000Z', 'delete'),
     );
-    expect(api.restore).toHaveBeenCalledWith('task-1', idempotencyKey('task-1', '2026-12-01T11:00:00.000Z', 'restore'));
+    expect(api.restore).toHaveBeenCalledWith(
+      task({ updated_at: '2026-12-01T11:00:00.000Z' }),
+      idempotencyKey('task-1', '2026-12-01T11:00:00.000Z', 'restore'),
+    );
     expect(api.patch).not.toHaveBeenCalled();
   });
 

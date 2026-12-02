@@ -5,20 +5,12 @@ import { cleanupOutdatedCaches, createHandlerBoundToURL, precacheAndRoute } from
 import { NavigationRoute, registerRoute } from 'workbox-routing';
 import { StaleWhileRevalidate } from 'workbox-strategies';
 
-import { replay } from './sync/replay';
-
 declare const self: ServiceWorkerGlobalScope & {
   __WB_MANIFEST: Array<{ revision: string | null; url: string }>;
 };
 
-type SyncEvent = Event & {
-  tag: string;
-  waitUntil: (promise: Promise<unknown>) => void;
-};
-
 const serviceTaskOrigin = 'http://localhost:3000';
 const sourceMarker = 'PSYKL owned service worker';
-const syncTag = 'psykl-sync';
 
 clientsClaim();
 precacheAndRoute(self.__WB_MANIFEST);
@@ -45,12 +37,5 @@ self.addEventListener('message', (event) => {
   // effectively never happens.
   if (type === 'PSYKL_SKIP_WAITING') {
     void self.skipWaiting();
-  }
-});
-
-self.addEventListener('sync', (event) => {
-  const syncEvent = event as SyncEvent;
-  if (syncEvent.tag === syncTag) {
-    syncEvent.waitUntil(replay({ owner: 'service-worker' }));
   }
 });

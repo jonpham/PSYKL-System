@@ -1,30 +1,25 @@
 import 'fake-indexeddb/auto';
 
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { deleteDB } from 'idb';
 import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SettingsProvider } from '../../components/SettingsProvider';
-import { listSyncQueue } from '../../db/idb';
 import { writeOfflineMode } from '../../preferences/offlineMode';
 import { server } from '../../test/setup';
 import { useRecentlyDeleted } from '../useRecentlyDeleted';
-import { resetUseTasksForTest } from '../useTasks';
 
 function wrapper({ children }: { children: ReactNode }) {
   return <SettingsProvider>{children}</SettingsProvider>;
 }
 
-afterEach(async () => {
+afterEach(() => {
   localStorage.clear();
-  resetUseTasksForTest();
-  await deleteDB('psykl');
 });
 
 describe('useRecentlyDeleted with Offline Mode off', () => {
-  it('restores through the server, not the sync queue', async () => {
+  it('restores through the server, never opening the offline store', async () => {
     // Arrange
     writeOfflineMode(false);
     const id = '0196f0a4-8b5a-7000-8000-000000000099';
@@ -55,6 +50,6 @@ describe('useRecentlyDeleted with Offline Mode off', () => {
 
     // Assert
     expect(restored).toEqual([id]);
-    await expect(listSyncQueue()).resolves.toEqual([]);
+    expect((await indexedDB.databases()).map((info) => info.name)).not.toContain('psykl-offline');
   });
 });

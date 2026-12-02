@@ -4,7 +4,6 @@ import { http, HttpResponse } from 'msw';
 
 import type { Task } from '../../../api/client';
 import App from '../../../App';
-import { listSyncQueue } from '../../../db/idb';
 import { listHandlers } from '../../../test/msw-handlers.lists';
 import { TaskList } from '../TaskList';
 
@@ -112,7 +111,6 @@ export const IntegratedWithCreateForm: Story = {
 
       expect(await canvas.findByText('second')).toBeInTheDocument();
       expect(canvas.getByText('first')).toBeInTheDocument();
-      await waitFor(async () => expect(await listSyncQueue()).toHaveLength(0));
     });
   },
 };

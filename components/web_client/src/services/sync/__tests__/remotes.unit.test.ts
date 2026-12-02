@@ -4,6 +4,7 @@ import { remotes } from '../remotes';
 import { list, task } from './fixtures';
 
 const api = vi.hoisted(() => ({
+  restoreTaskRemote: vi.fn(),
   createListRemote: vi.fn(),
   createTaskRemote: vi.fn(),
   deleteListRemote: vi.fn(),
@@ -71,5 +72,17 @@ describe('remotes (Unit)', () => {
       'key',
     );
     expect(api.deleteListRemote).toHaveBeenCalledWith('list-1', { deleted_at: '2026-12-01T10:00:00.000Z' }, 'key');
+  });
+
+  it('restores with the time the user restored, so a retry sends the same request', async () => {
+    // Given
+    const back = task({ updated_at: '2026-12-01T11:00:00.000Z' });
+    api.restoreTaskRemote.mockResolvedValue({ data: back, status: 200 });
+
+    // When
+    await remotes.tasks.restore(back, 'key');
+
+    // Then
+    expect(api.restoreTaskRemote).toHaveBeenCalledWith('task-1', 'key', '2026-12-01T11:00:00.000Z');
   });
 });

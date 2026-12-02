@@ -1,7 +1,13 @@
 import type { Task, TaskDeleteInput, TaskPatchInput } from '../api/client';
 import { useTasksApiClient } from './useTasks.api';
-import { type TasksSnapshot, useTasksSyncClient } from './useTasks.sync';
+import { useTasksSyncClient } from './useTasks.sync';
 import { useUserSettings } from './useUserSettings';
+
+interface TasksSnapshot {
+  error: string | null;
+  loading: boolean;
+  tasks: Task[];
+}
 
 interface UseTasksResult extends TasksSnapshot {
   createTask(title: string): Promise<Task>;
@@ -20,6 +26,5 @@ function useTasks(): UseTasksResult {
 
 // Sync-store helpers re-exported so existing importers keep working; they move
 // to their sync-only consumers when sync goes behind services (Decision 8).
-export { notifyTasksChanged, resetUseTasksForTest, subscribeToTaskChanges } from './useTasks.sync';
 export { useTasks };
 export type { UseTasksResult };

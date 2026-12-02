@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Offline Mode rebuilt on RxDB** ([#135](https://github.com/jonpham/PSYKL-System/issues/135); [PR #170](https://github.com/jonpham/PSYKL-System/pull/170) to [PR #176](https://github.com/jonpham/PSYKL-System/pull/176); Spec integration [PR #169](https://github.com/jonpham/PSYKL-System/pull/169); [feature doc](docs/features/%5B20261202%5DGH135_offline-sync-rxdb.md)). Completes `online-offline-modes` Spec 7, a skeleton.
+  - **With Offline Mode on**, lists, tasks and Recently Deleted work offline through RxDB replication and reach the server when it is back. A change in one tab shows in another.
+  - **Sync** says one line: "All changes synced.", "Changes waiting to sync." or "Can't reach PSYKL." The Waiting and Failed lists, the replaced-edit notice, the pending-sync dots and the 100-change limit are gone.
+  - **Turning Offline Mode off** sends what is waiting, then stops syncing. Background Sync from the service worker is retired; changes go out while PSYKL is open.
+  - **Fresh start.** Upgrading deletes the old offline database. Appearance, contrast, "show completed" and the open list reset once and now live in `localStorage` ([ADR-OOM-006](docs/ARCHITECTURE.md)).
+
 - **The online path copes with an unreachable server** ([#144](https://github.com/jonpham/PSYKL-System/issues/144); [PR #165](https://github.com/jonpham/PSYKL-System/pull/165), [PR #166](https://github.com/jonpham/PSYKL-System/pull/166), [PR #167](https://github.com/jonpham/PSYKL-System/pull/167); Spec integration [PR #164](https://github.com/jonpham/PSYKL-System/pull/164); [feature doc](docs/features/%5B20261201%5DGH144_online-hardening.md)). Completes `online-offline-modes` Spec 6.
   - **Can't reach PSYKL.** A quiet ⊘ in the header while the server cannot be reached; tap it to retry. Reads also retry every 30 seconds. The task list and Recently Deleted say "Can't reach PSYKL." instead of looking empty.
   - **Restore.** One restore per tap, and a list comes back with every task the server accepts, even when it refuses one.

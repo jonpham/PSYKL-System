@@ -3,19 +3,13 @@ import 'fake-indexeddb/auto';
 
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
-import { resetUseListsForTest } from '../hooks/useLists';
-import { resetUseTasksForTest } from '../hooks/useTasks';
-
-const databaseName = 'psykl';
+import { stopFakeSync } from '../test/sync-client';
 
 afterEach(async () => {
-  resetUseTasksForTest();
-  resetUseListsForTest();
-  await deleteDB(databaseName);
+  await stopFakeSync();
 });
 
 describe('App shell', () => {

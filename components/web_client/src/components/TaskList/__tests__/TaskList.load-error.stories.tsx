@@ -3,7 +3,8 @@ import { expect, within } from '@storybook/test';
 import { http, HttpResponse } from 'msw';
 
 import App from '../../../App';
-import { clearStore } from '../../../test/local-database';
+import { UserSettingsContext } from '../../../hooks/useUserSettings';
+import { createApiPathWrapper } from '../../../test/api-path-wrapper';
 import { listHandlers } from '../../../test/msw-handlers.lists';
 import { TaskList } from '../TaskList';
 
@@ -34,17 +35,17 @@ export const AppLoadError: Story = {
       handlers: [http.get('*/tasks', () => HttpResponse.error()), ...listHandlers],
     },
   },
-  // The error branch is only reached when there is no local cache to fall back
-  // on, which makes this story the one most exposed to anything an earlier
-  // story left behind. Story loaders run after the global one, so emptying the
-  // store here is the last word before render.
-  loaders: [
-    async () => {
-      await clearStore('tasks');
-      return {};
-    },
-  ],
-  render: () => <App />,
+  // The unreachable line belongs to the API path (Offline Mode off, the default).
+  render: () => {
+    const ApiPath = createApiPathWrapper();
+    return (
+      <UserSettingsContext.Provider value={{ offlineMode: false, sendingChanges: false, setOfflineMode: () => {} }}>
+        <ApiPath>
+          <App />
+        </ApiPath>
+      </UserSettingsContext.Provider>
+    );
+  },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     expect(await canvas.findByRole('alert')).toHaveTextContent("Can't reach PSYKL.");

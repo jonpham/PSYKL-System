@@ -2,20 +2,11 @@ import 'fake-indexeddb/auto';
 
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { deleteDB } from 'idb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '../../../../api/client';
-import { listSyncQueue, listTasks, putTask } from '../../../../db/idb';
-import { resetUseTasksForTest } from '../../../../hooks/useTasks';
+import { startFakeSync, stopFakeSync } from '../../../../test/sync-client';
 import { EditableTaskRow } from '../EditableTaskRow';
-
-const mockReplay = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
-
-vi.mock('../../../../sync/replay', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../../sync/replay')>();
-  return { ...actual, replay: mockReplay };
-});
 
 const ROW_WIDTH = 390;
 const RAIL_WIDTH = 176;
@@ -43,6 +34,8 @@ const baseTask: Task = {
  * measures everything as zero — which would make every swipe a full swipe. The
  * two widths the row reads are stubbed to the iPhone values the design targets.
  */
+let sync: Awaited<ReturnType<typeof startFakeSync>>;
+
 beforeEach(async () => {
   Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
     configurable: true,
@@ -52,15 +45,12 @@ beforeEach(async () => {
   });
   clock = 0;
   vi.spyOn(performance, 'now').mockImplementation(() => clock);
-  mockReplay.mockResolvedValue(undefined);
-  await putTask(baseTask);
+  sync = await startFakeSync({ tasks: [baseTask] });
 });
 
 afterEach(async () => {
   vi.restoreAllMocks();
-  mockReplay.mockReset();
-  resetUseTasksForTest();
-  await deleteDB('psykl');
+  await stopFakeSync();
 });
 
 function pointer(type: string, target: EventTarget, x = 0, y = 0): void {
@@ -116,7 +106,7 @@ describe('EditableTaskRow swipe actions (Unit)', () => {
 
     // Assert
     expect(row()).toHaveAttribute('data-swipe-open', 'false');
-    expect(await listTasks()).toEqual([expect.objectContaining({ deleted_at: null })]);
+    expect(sync.client.tasks.getSnapshot().rows).toEqual([expect.objectContaining({ deleted_at: null })]);
   });
 
   it('deletes the task outright on a full swipe', async () => {
@@ -132,11 +122,15 @@ describe('EditableTaskRow swipe actions (Unit)', () => {
 
     // Assert — the ordinary soft delete, queued for the server like any other
     await waitFor(async () => {
-      expect(await listTasks()).toEqual([expect.objectContaining({ deleted_at: expect.any(String) })]);
+      expect(sync.client.tasks.getSnapshot().rows).toEqual([
+        expect.objectContaining({ deleted_at: expect.any(String) }),
+      ]);
     });
-    const queue = await listSyncQueue();
-    expect(queue).toHaveLength(1);
-    expect(queue[0]).toMatchObject({ op: 'delete', entity_type: 'task', entity_id: baseTask.id });
+    await sync.client.flush(5_000);
+    expect(sync.servers.tasks.remove).toHaveBeenCalledWith(
+      expect.objectContaining({ id: baseTask.id }),
+      expect.any(String),
+    );
   });
 
   it('deletes from the open rail in one press, because the swipe was the deliberate act', async () => {
@@ -154,7 +148,9 @@ describe('EditableTaskRow swipe actions (Unit)', () => {
 
     // Assert
     await waitFor(async () => {
-      expect(await listTasks()).toEqual([expect.objectContaining({ deleted_at: expect.any(String) })]);
+      expect(sync.client.tasks.getSnapshot().rows).toEqual([
+        expect.objectContaining({ deleted_at: expect.any(String) }),
+      ]);
     });
   });
 

@@ -1,9 +1,7 @@
-import { listLocalSyncQueue, listLocalTasks, type SyncQueueEntry } from './helpers/idb-storage';
 import { expect, test } from './helpers/isolated-test';
 import {
   createTask,
   deleteTask,
-  type Device,
   editTask,
   expectServerTaskHidden,
   expectServerTaskVisible,
@@ -17,23 +15,20 @@ import {
   triggerQueuedReplay,
 } from './helpers/multi-device';
 
-async function taskQueueEntries(device: Device): Promise<SyncQueueEntry[]> {
-  const queue = await listLocalSyncQueue(device);
-  return queue.filter((entry) => entry.entity_type === 'task');
-}
-
 test.describe('Task list offline sync', () => {
   test('two devices share one backend account but keep isolated browser storage', async ({ browser }) => {
     const { first, second, userId } = await openTwoDevices(browser);
     const title = `shared backend ${Date.now()}`;
 
+    // The second device cannot hear about the task while it is offline.
+    await setOffline(second, true);
     await createTask(first, title);
     await expectTaskVisible(first, title);
     await expectServerTaskVisible(userId, title);
+    await expect(second.page.getByRole('listitem', { name: title })).toHaveCount(0);
 
-    await expect(listLocalTasks(second)).resolves.toEqual([]);
+    await setOffline(second, false);
     await reloadAndExpectTaskVisible(second, title);
-    await expect(listLocalTasks(second)).resolves.toEqual(expect.arrayContaining([expect.objectContaining({ title })]));
   });
 
   test('offline-created Task syncs when the device returns online', async ({ browser }) => {
@@ -43,17 +38,14 @@ test.describe('Task list offline sync', () => {
     await setOffline(device, true);
     await createTask(device, title);
     await expectTaskVisible(device, title);
-    // Filtered to 'task' entries: the device's own default-list bootstrap
-    // (see useLists.default-list.ts) also enqueues a 'list' create entry on
-    // first load, independent of this test's task creation.
-    await expect(taskQueueEntries(device)).resolves.toHaveLength(1);
+    await expect(device.page.getByRole('button', { name: 'Sync needs attention' })).toBeVisible();
 
     await setOffline(device, false);
     await triggerQueuedReplay(device);
 
     await expectServerTaskVisible(device.userId, title);
+    await expect(device.page.getByRole('button', { name: 'Sync clear' })).toBeVisible();
     await reloadAndExpectTaskVisible(device, title);
-    await expect(taskQueueEntries(device)).resolves.toHaveLength(0);
   });
 
   test('newer client edit wins when two devices edit the same Task', async ({ browser }) => {
@@ -75,7 +67,7 @@ test.describe('Task list offline sync', () => {
     await triggerQueuedReplay(first);
     // The losing device keeps its own edit on screen until that edit has
     // actually been sent: an unsent change is not the server's to overwrite.
-    await expect.poll(async () => taskQueueEntries(first)).toEqual([]);
+    await expect(first.page.getByRole('button', { name: 'Sync clear' })).toBeVisible();
 
     await reloadAndExpectTaskVisible(first, newerTitle);
     await reloadAndExpectTaskVisible(second, newerTitle);

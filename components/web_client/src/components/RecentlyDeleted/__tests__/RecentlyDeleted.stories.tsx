@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
+import { http, HttpResponse } from 'msw';
 import { useState } from 'react';
 
 import type { Task } from '../../../api/client';
-import { putTask } from '../../../db/idb';
 import { TaskList } from '../../TaskList';
 import { RecentlyDeleted } from '../RecentlyDeleted';
 
@@ -67,15 +67,15 @@ const deletedTwoDaysAgo: Task = {
 };
 
 export const RestoresADeletedTask: Story = {
-  loaders: [
-    async () => {
-      // Runs after preview.ts's global deleteDB('psykl') reset (project-level
-      // loaders execute before story-level ones), seeding this story's fixture
-      // directly rather than driving create + delete through the real UI.
-      await putTask(deletedTwoDaysAgo);
-      return {};
+  // The server holds the deleted task; replication pulls it into this device.
+  parameters: {
+    msw: {
+      handlers: [
+        http.get('*/tasks', () => HttpResponse.json([deletedTwoDaysAgo])),
+        http.post('*/tasks/:id/restore', () => HttpResponse.json({ ...deletedTwoDaysAgo, deleted_at: null })),
+      ],
     },
-  ],
+  },
   play: async ({ canvasElement, step }) => {
     const canvas = within(canvasElement);
 

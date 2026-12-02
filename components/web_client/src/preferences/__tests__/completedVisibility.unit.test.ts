@@ -1,14 +1,8 @@
-import 'fake-indexeddb/auto';
-
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { listSyncQueue } from '../../db/idb';
 import { readCompletedVisibility, writeCompletedVisibility } from '../completedVisibility';
 
-afterEach(async () => {
-  await deleteDB('psykl');
-});
+afterEach(() => {});
 
 describe('completed visibility preference', () => {
   it('shows completed tasks until the user says otherwise', async () => {
@@ -39,15 +33,12 @@ describe('completed visibility preference', () => {
     expect(other).toBe(true);
   });
 
-  it('never enqueues the preference for sync', async () => {
+  it('keeps the preference on this device only', async () => {
     // Given — how you like to look at a list is a property of this device
     await writeCompletedVisibility('list-1', false);
 
-    // When
-    const queue = await listSyncQueue();
-
-    // Then
-    expect(queue).toHaveLength(0);
+    // When / Then
+    expect(localStorage.getItem('psykl:pref:show-completed:list-1')).toBe('false');
   });
 
   it('has no preference to read or write without a list', async () => {

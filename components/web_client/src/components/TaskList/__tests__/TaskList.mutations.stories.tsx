@@ -4,8 +4,8 @@ import { http, HttpResponse } from 'msw';
 
 import type { Task } from '../../../api/client';
 import App from '../../../App';
-import { listSyncQueue } from '../../../db/idb';
 import { listHandlers } from '../../../test/msw-handlers.lists';
+import { clearSentWrites, recordWrites, sentFor } from '../../../test/sent-writes';
 import { TaskList } from '../TaskList';
 
 const meta: Meta<typeof TaskList> = {
@@ -35,29 +35,26 @@ const seedTask: Task = {
   list_id: null,
 };
 
-// `<App />` bootstraps this device's default list on first render, so the
-// list routes have to be answered too — a story whose fake back-end omits them
-// leaves that create stuck in the sync queue for the rest of the story.
+// `<App />` reads lists as well as tasks, so the list routes are answered too.
 const seedListHandler = http.get('*/tasks', () => HttpResponse.json([seedTask]));
 const appHandlers = [seedListHandler, ...listHandlers];
 
 /**
- * Component-layer proof that the inline title edit routes through the sync
- * queue (`enqueue()` → IndexedDB) and never calls `fetch` from the component.
- * The `PATCH` handler returns 500 so the enqueued op is retried and stays in
- * `sync_queue` for inspection; a direct component `fetch` would leave the
- * queue empty.
+ * Component-layer proof that the inline title edit shows at once and reaches
+ * the server through RxDB replication. The `PATCH` handler records what it
+ * received and answers 500, so the server never takes it.
  *
  * Mutation wiring enforced by:
  * components/web_client/src/components/TaskList/TaskRow/TaskRow.tsx
  */
 export const EditTitleEnqueuesPatch: Story = {
   parameters: {
-    msw: { handlers: [...appHandlers, http.patch('*/tasks/:id', () => new HttpResponse(null, { status: 500 }))] },
+    msw: { handlers: [...appHandlers, recordWrites('patch', '*/tasks/:id')] },
   },
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange
     await canvas.findByRole('button', { name: /edit seed task/i });
 
@@ -67,23 +64,8 @@ export const EditTitleEnqueuesPatch: Story = {
     await userEvent.clear(input);
     await userEvent.type(input, 'seed task edited{Enter}');
 
-    // Assert — `App` also mounts the lists hook, which enqueues the default
-    // list's own create op on first run, so filter to this task's entry.
-    // `attempts > 0` (not just "entry exists"): `enqueueWithReplay`
-    // (sync/page-triggers.ts) fires `runReplay()` as fire-and-forget, so the
-    // entry is written to IDB before the mocked 500 round-trip completes.
-    // Waiting for `scheduleRetry()`'s attempts bump forces this play()
-    // function to not resolve until that background replay has actually
-    // settled — otherwise it can land after the NEXT story's `deleteDB`
-    // reset (preview.ts loader) and re-write this entry into the freshly
-    // wiped database, bleeding state across stories (observed in CI).
-    await waitFor(async () => {
-      const queue = (await listSyncQueue()).filter((entry) => entry.entity_id === seedTask.id);
-      expect(queue).toHaveLength(1);
-      expect(queue[0]).toMatchObject({ entity_id: seedTask.id, entity_type: 'task', op: 'patch' });
-      expect((queue[0]?.body as { title?: string }).title).toBe('seed task edited');
-      expect(queue[0]?.attempts).toBeGreaterThan(0);
-    });
+    // Assert — the edit went to the server through replication
+    await waitFor(() => expect(sentFor(seedTask.id)[0]?.body).toMatchObject({ title: 'seed task edited' }));
     expect(await canvas.findByRole('button', { name: /edit seed task edited/i })).toBeInTheDocument();
   },
 };
@@ -94,29 +76,20 @@ export const EditTitleEnqueuesPatch: Story = {
  */
 export const CompleteEnqueuesPatch: Story = {
   parameters: {
-    msw: { handlers: [...appHandlers, http.patch('*/tasks/:id', () => new HttpResponse(null, { status: 500 }))] },
+    msw: { handlers: [...appHandlers, recordWrites('patch', '*/tasks/:id')] },
   },
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange
     await canvas.findByRole('checkbox', { name: /mark seed task complete/i });
 
     // Act
     await userEvent.click(canvas.getByRole('checkbox', { name: /mark seed task complete/i }));
 
-    // Assert — `App` also mounts the lists hook, which enqueues the default
-    // list's own create op on first run, so filter to this task's entry.
-    // `attempts > 0`: see EditTitleEnqueuesPatch's comment above — forces
-    // this play() to wait for the fire-and-forget replay to settle before
-    // the next story's `deleteDB` reset runs.
-    await waitFor(async () => {
-      const queue = (await listSyncQueue()).filter((entry) => entry.entity_id === seedTask.id);
-      expect(queue).toHaveLength(1);
-      expect(queue[0]).toMatchObject({ entity_id: seedTask.id, entity_type: 'task', op: 'patch' });
-      expect((queue[0]?.body as { completed_at?: string | null }).completed_at).toEqual(expect.any(String));
-      expect(queue[0]?.attempts).toBeGreaterThan(0);
-    });
+    // Assert — the change went to the server through replication
+    await waitFor(() => expect(sentFor(seedTask.id)[0]?.body).toMatchObject({ completed_at: expect.any(String) }));
     expect(await canvas.findByRole('checkbox', { name: /mark seed task incomplete/i })).toBeChecked();
   },
 };
@@ -128,7 +101,7 @@ export const CompleteEnqueuesPatch: Story = {
  * IndexedDB-driven rerender replaces the local title in the UI.
  *
  * Reconciliation enforced by:
- * components/web_client/src/sync/replay.ts
+ * components/web_client/src/services/sync/replication.push.ts
  */
 export const StaleWriteReconciliation: Story = {
   parameters: {
@@ -149,6 +122,7 @@ export const StaleWriteReconciliation: Story = {
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange
     await canvas.findByRole('button', { name: /edit seed task/i });
 
@@ -161,6 +135,5 @@ export const StaleWriteReconciliation: Story = {
     // Assert
     expect(await canvas.findByText('server wins')).toBeInTheDocument();
     expect(canvas.queryByText('local edit')).not.toBeInTheDocument();
-    await waitFor(async () => expect(await listSyncQueue()).toHaveLength(0));
   },
 };

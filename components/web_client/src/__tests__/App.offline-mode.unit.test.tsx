@@ -2,21 +2,17 @@ import '@testing-library/jest-dom/vitest';
 import 'fake-indexeddb/auto';
 
 import { render, screen, waitFor } from '@testing-library/react';
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
 import { SettingsProvider } from '../components/SettingsProvider';
-import { resetUseListsForTest } from '../hooks/useLists';
-import { resetUseTasksForTest } from '../hooks/useTasks';
 import { writeOfflineMode } from '../preferences/offlineMode';
+import { stopFakeSync } from '../test/sync-client';
 
 afterEach(async () => {
   localStorage.clear();
   window.history.pushState({}, '', '/');
-  resetUseTasksForTest();
-  resetUseListsForTest();
-  await deleteDB('psykl');
+  await stopFakeSync();
 });
 
 describe('App with Offline Mode off', () => {

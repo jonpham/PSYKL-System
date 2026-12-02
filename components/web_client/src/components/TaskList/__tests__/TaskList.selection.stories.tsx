@@ -4,8 +4,8 @@ import { http, HttpResponse } from 'msw';
 
 import type { Task } from '../../../api/client';
 import App from '../../../App';
-import { listSyncQueue } from '../../../db/idb';
 import { listHandlers } from '../../../test/msw-handlers.lists';
+import { clearSentWrites, recordWrites, sentFor } from '../../../test/sent-writes';
 import { TaskList } from '../TaskList';
 
 const meta: Meta<typeof TaskList> = {
@@ -89,6 +89,7 @@ export const EnteringSelectionMode: Story = {
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange
     await canvas.findByRole('button', { name: `Edit ${entering.first.title}` });
 
@@ -117,12 +118,13 @@ export const EnteringSelectionMode: Story = {
 export const ConfirmedDeleteEnqueuesOps: Story = {
   parameters: {
     msw: {
-      handlers: [...handlersFor(deleting), http.delete('*/tasks/:id', () => new HttpResponse(null, { status: 500 }))],
+      handlers: [...handlersFor(deleting), recordWrites('delete', '*/tasks/:id')],
     },
   },
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange
     await canvas.findByRole('button', { name: `Edit ${deleting.first.title}` });
     await userEvent.click(canvas.getByRole('button', { name: 'List options' }));
@@ -139,15 +141,8 @@ export const ConfirmedDeleteEnqueuesOps: Story = {
     await expect(['transparent', 'rgba(0, 0, 0, 0)', 'none']).toContain(armedStyle.backgroundColor);
     await userEvent.click(armed);
 
-    // Assert — `attempts > 0` proves the op went through the queue's replay
-    // rather than a direct fetch, and that the background retry has settled
-    // before this story ends (see TaskList.mutations.stories.tsx).
-    await waitFor(async () => {
-      const queued = (await listSyncQueue()).filter((entry) => entry.entity_id === deleting.first.id);
-      await expect(queued).toHaveLength(1);
-      await expect(queued[0]?.op).toBe('delete');
-      await expect(queued[0]?.attempts ?? 0).toBeGreaterThan(0);
-    });
+    // Assert — the delete went to the server through replication
+    await waitFor(() => expect(sentFor(deleting.first.id)[0]?.method).toBe('delete'));
   },
 };
 
@@ -161,12 +156,13 @@ export const ConfirmedDeleteEnqueuesOps: Story = {
 export const MoveDrawerEnqueuesPatches: Story = {
   parameters: {
     msw: {
-      handlers: [...handlersFor(moving), http.patch('*/tasks/:id', () => new HttpResponse(null, { status: 500 }))],
+      handlers: [...handlersFor(moving), recordWrites('patch', '*/tasks/:id')],
     },
   },
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange — a second list gives the drawer somewhere to send the tasks
     await canvas.findByRole('button', { name: `Edit ${moving.first.title}` });
     await openList(canvas, 'Lists');
@@ -187,12 +183,7 @@ export const MoveDrawerEnqueuesPatches: Story = {
     await userEvent.click(drawer.getByRole('button', { name: 'Move' }));
 
     // Assert
-    await waitFor(async () => {
-      const queued = (await listSyncQueue()).filter((entry) => entry.entity_id === moving.second.id);
-      await expect(queued).toHaveLength(1);
-      await expect(queued[0]?.op).toBe('patch');
-      await expect(queued[0]?.attempts ?? 0).toBeGreaterThan(0);
-    });
+    await waitFor(() => expect(sentFor(moving.second.id)[0]?.method).toBe('patch'));
   },
 };
 
@@ -202,6 +193,7 @@ export const SelectionBarVisual: Story = {
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     await openList(canvas, 'Tasks');
     await canvas.findByRole('button', { name: `Edit ${visual.first.title}` });
     await userEvent.click(canvas.getByRole('button', { name: 'List options' }));

@@ -1,29 +1,25 @@
 import 'fake-indexeddb/auto';
 
 import { render, screen, waitFor } from '@testing-library/react';
-import { deleteDB } from 'idb';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { putList, putTask } from '../../../db/idb';
+import { startFakeSync, stopFakeSync } from '../../../test/sync-client';
 import { RecentlyDeleted } from '../RecentlyDeleted';
 
-const databaseName = 'psykl';
 const deletedAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 const listId = '01940000-0000-7000-8000-0000000000a1';
-const mockReplay = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
+let sync: Awaited<ReturnType<typeof startFakeSync>>;
 
-vi.mock('../../../sync/replay', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../sync/replay')>();
-  return { ...actual, replay: mockReplay };
+beforeEach(async () => {
+  sync = await startFakeSync();
 });
 
 afterEach(async () => {
-  mockReplay.mockReset();
-  await deleteDB(databaseName);
+  await stopFakeSync();
 });
 
 async function seedCascadedList(): Promise<void> {
-  await putList({
+  await sync.client.lists.save({
     created_at: deletedAt,
     deleted_at: deletedAt,
     id: listId,
@@ -33,7 +29,7 @@ async function seedCascadedList(): Promise<void> {
     updated_at: deletedAt,
     user_id: 'local',
   });
-  await putTask({
+  await sync.client.tasks.save({
     completed_at: null,
     created_at: deletedAt,
     deleted_at: deletedAt,
@@ -73,7 +69,7 @@ describe('RecentlyDeleted row kinds', () => {
 
   it('leaves the item count off a list that was emptied before it went', async () => {
     // Arrange — a list deleted with nothing inside it
-    await putList({
+    await sync.client.lists.save({
       created_at: deletedAt,
       deleted_at: deletedAt,
       id: listId,

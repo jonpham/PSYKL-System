@@ -18,7 +18,7 @@ const rxdbBoundary = {
 };
 const syncServiceBoundary = {
   group: ['**/services/sync/*', '**/services/sync'],
-  message: 'Only the sync seam (*.sync.ts, services/, useSyncState) may import services/sync/.',
+  message: 'Only the sync seam (*.sync.ts, services/, useSyncState, tests) may import services/sync/.',
 };
 const syncStoreFiles = ['components/web_client/src/services/sync/**/*.{ts,tsx}'];
 const syncSeamFiles = [
@@ -26,6 +26,7 @@ const syncSeamFiles = [
   'components/web_client/src/services/*.ts',
   'components/web_client/src/hooks/useSyncState.ts',
   'components/web_client/src/**/__tests__/**/*.{ts,tsx}',
+  'components/web_client/src/test/**/*.{ts,tsx}',
 ];
 
 export default [

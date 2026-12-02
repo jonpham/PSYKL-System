@@ -105,6 +105,22 @@
 | Online-only data path | `@tanstack/react-query` 5 behind `useListsApiClient` / `useTasksApiClient` when Offline Mode is off; one `QueryClient` per off session, no optimistic writes |
 | Switch-off flush      | `services/flush-sync-queue.ts` runs `replay({ ignoreBackoff: true })`, capped at 5 seconds, before Offline Mode turns off                                    |
 
+## online-offline-modes Spec 7 (shipped)
+
+Offline Mode rebuilt on RxDB replication; replaces every M2 / todo-experience sync-path row above (store, hydration, invalidation, replay, failed ops, pending UI, Background Sync).
+
+| Layer              | Choice                                                                                                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Offline store      | `rxdb` 17 with its Dexie storage (`storage-dexie`), database `psykl-offline`, collections `lists` and `tasks`; old `psykl` database deleted on open                        |
+| Reactive reads     | RxDB queries (`rxjs` 7) inside `services/sync/`; hooks see `subscribe`/`getSnapshot` pairs through `useSyncExternalStore`; ESLint keeps RxDB/RxJS in `services/sync/`      |
+| Replication        | `rxdb/plugins/replication` against today's endpoints; checkpoint `(server_updated_at, id)` filtered client-side; leader tab only; retry 5 s; re-pull 30 s, focus, `online` |
+| Push idempotency   | `Idempotency-Key` is a UUID v7 derived from `{id}:{updated_at}:{change}`, the same on every retry                                                                          |
+| Conflicts          | Server row wins (it already keeps the newer `updated_at`); refused writes take the server's row silently                                                                   |
+| Switch-off         | `services/flush-sync-queue.ts`: Sync Client `flush(5_000)`, then `close()`; nothing syncs while Offline Mode is off                                                        |
+| Device preferences | `localStorage` (`psykl:{key}`) on both paths                                                                                                                               |
+| Bundle             | RxDB loaded on demand: main 102.6 kB gzip; RxDB chunks 95.6 kB gzip, only with Offline Mode on                                                                             |
+| Dev-mode           | RxDB dev-mode and the Ajv schema validator in development builds only                                                                                                      |
+
 ## Pending (planned, not shipped)
 
 | Layer                | Choice                                                       | Lands in |

@@ -1,23 +1,19 @@
-import 'fake-indexeddb/auto';
-
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readAppearance, writeAppearance } from '../appearance';
 import { readDeviceValue, writeDeviceValue } from '../deviceStore';
 
-afterEach(async () => {
+afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
-  await deleteDB('psykl');
 });
 
 describe('device store', () => {
-  it('keeps a value in IndexedDB when it can be opened', async () => {
+  it('keeps a value in localStorage even where IndexedDB opens', async () => {
     await writeDeviceValue('pref:appearance', 'dark');
 
     expect(await readDeviceValue('pref:appearance')).toBe('dark');
-    expect(localStorage.length).toBe(0);
+    expect(localStorage.getItem('psykl:pref:appearance')).toBe('"dark"');
   });
 
   it('falls back to localStorage when IndexedDB cannot be opened', async () => {

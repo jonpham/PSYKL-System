@@ -1,6 +1,3 @@
-import type { Page } from '@playwright/test';
-
-import { listLocalSyncQueue } from './helpers/idb-storage';
 import { expect, test } from './helpers/isolated-test';
 import { expectServerTaskVisible } from './helpers/multi-device';
 import { createList, createTask, enterSelectionMode, openList, select } from './helpers/selection';
@@ -17,7 +14,7 @@ test.describe('recently deleted', () => {
     await page.keyboard.press('Escape');
     await expect(page.getByText('Milk')).toBeVisible();
 
-    await expectSyncQueueEmpty(page);
+    await expectServerTaskVisible('local', 'Milk');
     await deleteServerTask('local', 'Milk');
     await page.reload();
     await expect(page.getByText('Milk')).toHaveCount(0);
@@ -173,7 +170,3 @@ test.describe('recently deleted with Offline Mode off', () => {
     await expect(page.getByRole('listitem', { name: /^(Milk|Eggs|Bread)$/ })).toHaveCount(2);
   });
 });
-
-async function expectSyncQueueEmpty(page: Page): Promise<void> {
-  await expect.poll(async () => listLocalSyncQueue({ page }), { timeout: 10_000 }).toEqual([]);
-}

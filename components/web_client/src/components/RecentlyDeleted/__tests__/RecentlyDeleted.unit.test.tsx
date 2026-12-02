@@ -2,25 +2,21 @@ import 'fake-indexeddb/auto';
 
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { deleteDB } from 'idb';
 import { v7 as uuidv7 } from 'uuid';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { putTask } from '../../../db/idb';
+import { startFakeSync, stopFakeSync } from '../../../test/sync-client';
 import { RecentlyDeleted } from '../RecentlyDeleted';
 
-const databaseName = 'psykl';
 const dayMs = 24 * 60 * 60 * 1000;
-const mockReplay = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
+let sync: Awaited<ReturnType<typeof startFakeSync>>;
 
-vi.mock('../../../sync/replay', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../../sync/replay')>();
-  return { ...actual, replay: mockReplay };
+beforeEach(async () => {
+  sync = await startFakeSync();
 });
 
 afterEach(async () => {
-  mockReplay.mockReset();
-  await deleteDB(databaseName);
+  await stopFakeSync();
 });
 
 describe('RecentlyDeleted', () => {
@@ -38,7 +34,7 @@ describe('RecentlyDeleted', () => {
     // Arrange
     const taskId = uuidv7();
     const deletedAt = new Date(Date.now() - 2 * dayMs).toISOString();
-    await putTask({
+    await sync.client.tasks.save({
       id: taskId,
       user_id: 'local',
       title: 'Milk',
