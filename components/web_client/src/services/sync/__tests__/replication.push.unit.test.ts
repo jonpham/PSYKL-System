@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type { Task } from '../../../api/client';
 import type { EntityRemote } from '../replication.push';
-import { createPushHandler } from '../replication.push';
+import { createPushHandler, idempotencyKey } from '../replication.push';
 import { task } from './fixtures';
 
 function remote(overrides: Partial<EntityRemote<Task>> = {}) {
@@ -22,6 +22,17 @@ const saved = { ...task(), _deleted: false };
 const patchFields = ['title', 'completed_at', 'list_id'] as const;
 
 describe('createPushHandler (Unit)', () => {
+  it('keys each change with a UUID v7 the server accepts, the same on every retry', () => {
+    // When
+    const key = idempotencyKey('task-1', '2026-12-01T09:00:00.000Z', 'create');
+
+    // Then
+    expect(key).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(idempotencyKey('task-1', '2026-12-01T09:00:00.000Z', 'create')).toBe(key);
+    expect(idempotencyKey('task-1', '2026-12-01T09:00:00.000Z', 'patch')).not.toBe(key);
+    expect(idempotencyKey('task-2', '2026-12-01T09:00:00.000Z', 'create')).not.toBe(key);
+  });
+
   it('creates a document the server has not seen, keyed by id, time and change', async () => {
     // Given
     const api = remote();
@@ -31,7 +42,7 @@ describe('createPushHandler (Unit)', () => {
     const conflicts = await push([{ newDocumentState: saved }]);
 
     // Then
-    expect(api.create).toHaveBeenCalledWith(task(), 'task-1:2026-12-01T09:00:00.000Z:create');
+    expect(api.create).toHaveBeenCalledWith(task(), idempotencyKey('task-1', '2026-12-01T09:00:00.000Z', 'create'));
     expect(conflicts).toEqual([]);
   });
 
@@ -48,7 +59,7 @@ describe('createPushHandler (Unit)', () => {
     expect(api.patch).toHaveBeenCalledWith(
       'task-1',
       { title: 'post both letters', updated_at: '2026-12-01T10:00:00.000Z' },
-      'task-1:2026-12-01T10:00:00.000Z:patch',
+      idempotencyKey('task-1', '2026-12-01T10:00:00.000Z', 'patch'),
     );
   });
 
@@ -66,9 +77,9 @@ describe('createPushHandler (Unit)', () => {
     // Then
     expect(api.remove).toHaveBeenCalledWith(
       task({ deleted_at: gone.deleted_at, updated_at: gone.updated_at }),
-      'task-1:2026-12-01T10:00:00.000Z:delete',
+      idempotencyKey('task-1', '2026-12-01T10:00:00.000Z', 'delete'),
     );
-    expect(api.restore).toHaveBeenCalledWith('task-1', 'task-1:2026-12-01T11:00:00.000Z:restore');
+    expect(api.restore).toHaveBeenCalledWith('task-1', idempotencyKey('task-1', '2026-12-01T11:00:00.000Z', 'restore'));
     expect(api.patch).not.toHaveBeenCalled();
   });
 
@@ -86,7 +97,7 @@ describe('createPushHandler (Unit)', () => {
     expect(api.patch).toHaveBeenCalledWith(
       'task-1',
       { completed_at: '2026-12-01T09:30:00.000Z', updated_at: '2026-12-01T09:00:00.000Z' },
-      'task-1:2026-12-01T09:00:00.000Z:patch',
+      idempotencyKey('task-1', '2026-12-01T09:00:00.000Z', 'patch'),
     );
   });
 
