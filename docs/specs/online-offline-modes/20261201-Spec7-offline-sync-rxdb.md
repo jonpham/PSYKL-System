@@ -6,7 +6,7 @@ completed_at:
 created_at: 2026-12-01
 initiative: online-offline-modes
 spec_number: 7
-devtasks_total: 5
+devtasks_total: 6
 devtasks_complete: 0
 honors_decisions:
   - 1
@@ -84,16 +84,16 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 ### DevTask 18: one-line Sync screen (UI first)
 
 - `src/components/SyncView/SyncView.tsx`: takes `state: SyncState` (`'synced' | 'waiting' | 'unreachable'`) and renders one line: "All changes synced." / "Changes waiting to sync." / "Can't reach PSYKL." The Waiting, Could-not-be-sent and Replaced sections go.
-- `src/hooks/useSyncState.ts` (new; replaces `useSyncRecords.ts`): `useSyncState(): SyncState`. Until DevTask 21 it derives from the old queue through `useSyncDiscrepancy` (`waiting` when queued > 0; `unreachable` when queued > 0 and `navigator.onLine` is false).
+- `src/hooks/useSyncState.ts` (new; replaces `useSyncRecords.ts`): `useSyncState(): SyncState`. Until DevTask 22 it derives from the old queue through `useSyncDiscrepancy` (`waiting` when queued > 0; `unreachable` when queued > 0 and `navigator.onLine` is false).
 - `SyncDestination.tsx`, `HeaderSyncStatus.tsx`, `SyncStatus.tsx`: the control takes `state`; "Sync clear" when `synced`, "Sync needs attention" otherwise.
-- Deleted: `SyncStatus/useFailedSyncCount.ts`, `hooks/useSyncRecords.ts`. Failed and replaced records stop being shown; the old code that writes them goes in DevTask 22.
+- Deleted: `SyncStatus/useFailedSyncCount.ts`, `hooks/useSyncRecords.ts`. Failed and replaced records stop being shown; the old code that writes them goes in DevTask 23.
 
 ### DevTask 19: retire pending-sync dots and the write ceiling
 
 - `TaskList.tsx`: no `usePendingTaskIds`, no ceiling check; New Task is always "New Task".
 - `TaskRow.tsx`, `EditableTaskRow.tsx`: the `isPending` prop and its delayed dot go.
 - `sync/sync-client.ts`: no longer refuses writes at 100 queued. `useSyncDiscrepancy` returns only `count`.
-- Deleted: `TaskList/usePendingTaskIds.ts`, `TaskRow/useDelayedFlag.ts`, `sync/sync-discrepancy.ts`. The sync client's `listPending` is left unused until DevTask 22 deletes `sync/`.
+- Deleted: `TaskList/usePendingTaskIds.ts`, `TaskRow/useDelayedFlag.ts`, `sync/sync-discrepancy.ts`. The sync client's `listPending` is left unused until DevTask 23 deletes `sync/`.
 
 ### DevTask 20: the RxDB store and its replication (not yet wired)
 
@@ -103,18 +103,22 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 - `src/services/sync/replication.ts`: `startReplication(db, remotes, tracker): Replication` for both collections (handlers in `replication.pull.ts`/`replication.push.ts`, endpoint adapters in `remotes.ts`), with the pull and push handlers above, `retryTime` 30 s, `waitForLeadership: true`. Re-sync on window focus, the `online` event, and every 30 s while visible (replaces `sync/page-triggers.ts`).
 - `src/services/sync/sync-state.ts`: `SyncState` from replication: `unreachable` after a pull or push error until the next success; `waiting` while a local write has not been pushed; else `synced`.
 
-### DevTask 21: lists, tasks and Recently Deleted on RxDB
+### DevTask 21: the Sync Client; device preferences in localStorage
 
-- `src/services/sync/sync-client.ts` (new, replaces `sync/sync-client.ts`): the only module hooks see. Per entity: `subscribe(listener): () => void`, `getSnapshot(): readonly T[]`, plus `create`/`update`/`remove`/`restore`. Also `subscribeSyncState`/`getSyncState`, and `flush(timeoutMs): Promise<void>` (Decision 11: re-sync and wait for in-sync, give up after the timeout). No RxDB or RxJS type leaves this file (Decisions 9, 14).
-- Decision 7 lands here: `lists.create(title)` computes the provisional `position` from the local lists; the Sync Client inserts a local default list (`DEFAULT_LIST_ID`, `updated_at` epoch) when none exists, which the first pull overwrites; push never `POST`s `DEFAULT_LIST_ID` (the server seeds it, Decision 15).
+- `src/services/sync/sync-client.ts` (new, replaces `sync/sync-client.ts`): `createSyncClient({ open, remotes }): SyncClient`, the only module hooks see. `lists` and `tasks` each give `subscribe`, `getSnapshot(): { loaded, rows }` (soft-deleted rows included) and `save(doc)`, which shows the change at once and lets replication send it. Also `syncState` (`subscribe`/`getSnapshot`) and `flush(timeoutMs)` (Decision 11: re-sync and wait for in-sync, give up after the timeout). No RxDB or RxJS type leaves this file (Decisions 9, 14).
+- Decision 7 lands here: `lists.nextPosition()` and `lists.positionBetween(before, after)` from the local lists; the Sync Client inserts a local default list (`DEFAULT_LIST_ID`, epoch times) when none exists, which the first pull overwrites; push never `POST`s it (Decision 15).
+- `src/preferences/deviceStore.ts`: `localStorage` only (ruling S7-3), moved here from DevTask 23 because opening the store deletes the database the preferences lived in.
+
+### DevTask 22: lists, tasks and Recently Deleted on RxDB
+
+- `main.tsx` stops registering the old page sync triggers; opening the store deletes the old `psykl` database from here on.
 - `useLists.sync.ts`, `useTasks.sync.ts`, `useRecentlyDeleted.sync.ts` read through `useSyncExternalStore` over the Sync Client. `useSyncState` switches to `getSyncState`. `services/flush-sync-queue.ts` calls `flush(5_000)`.
-- `useLists.default-list.ts`, `useLists.positions.ts`, `hooks/broadcast-channel.ts`, `hooks/broadcast-notify.ts` deleted.
+- `useSyncDiscrepancy.ts` deleted; `useLists.default-list.ts`, `useLists.positions.ts`, `hooks/broadcast-*.ts` lose their importers and go in DevTask 23.
 
-### DevTask 22: remove the old sync code, close out
+### DevTask 23: remove the old sync code, close out
 
-- Deleted: `src/sync/` and `src/db/` (with their tests), the `sync` listener in `src/sw.ts` (Background Sync retired, ruling S7-4), `e2e/helpers/idb-storage.ts` reads of the old database.
+- Deleted: `src/sync/` and `src/db/` (with their tests), `useLists.default-list.ts`, `useLists.positions.ts`, `hooks/broadcast-*.ts`, `preferences/staleWrites.ts`, the service clients' sync halves, the `sync` listener in `src/sw.ts` (Background Sync retired, ruling S7-4), `e2e/helpers/idb-storage.ts` reads of the old database.
 - `ListRecord`/`TaskRecord` move from `db/idb.types.ts` to `src/services/records.ts`, imported by both paths.
-- `src/preferences/deviceStore.ts`: `localStorage` only (ruling S7-3). Stored values in the old database are discarded with it.
 - Close-out: feature doc, CHANGELOG, DESIGN.md (Decisions 7, 8, 9, 13, 19 marked landed; Decision 13 superseded by ruling S7-3), `docs/DESIGN.md` device-local preferences rule, ARCHITECTURE ADR for the RxDB store, STACK.md, MILESTONE, PROJECT_STATUS.
 
 ---
@@ -159,13 +163,13 @@ None: no server change.
 
 ### TDD order during implementation
 
-Per DevTask: unit tests red → implementation → green → E2E written (or re-pointed) and green on the rebuilt stack. DevTask 20 has no E2E of its own; its behaviour reaches users in DevTask 21.
+Per DevTask: unit tests red → implementation → green → E2E written (or re-pointed) and green on the rebuilt stack. DevTask 20 has no E2E of its own; its behaviour reaches users in DevTask 22.
 
 ---
 
 ## DevTasks
 
-Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 was split in two during implementation (ruling S7-9). Each ≤10 production behaviour files; whole-file deletions are listed with each.
+Six DevTasks, UI first, stacked as drafts (each on the one before). DevTasks 18 and 21 were each split in two during implementation (rulings S7-9, S7-12). Each ≤10 production behaviour files; whole-file deletions are listed with each.
 
 ### DevTask 18: One-line Sync screen
 
@@ -187,32 +191,39 @@ Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 
 
 ### DevTask 20: RxDB store and replication
 
-**Files:** 7 (`services/sync/database.ts`, `schema.ts`, `replication.ts`, `replication.pull.ts`, `replication.push.ts`, `remotes.ts`, `sync-state.ts`) + `package.json`, ESLint rule. Nothing imports them yet, so the bundle is unchanged until DevTask 21.
+**Files:** 7 (`services/sync/database.ts`, `schema.ts`, `replication.ts`, `replication.pull.ts`, `replication.push.ts`, `remotes.ts`, `sync-state.ts`) + `package.json`, ESLint rule. Nothing imports them yet, so the bundle is unchanged until DevTask 22.
 **Branch:** `feat/online-offline-modes-s7-dt20-rxdb-replication`
 
 - [x] Step 1: Failing unit tests for pull, push, state and database (commit: `test: expect RxDB replication against today's endpoints`)
 - [x] Step 2: Dependencies, database and schemas (commit: `feat: open an RxDB store on Dexie for Offline Mode`)
 - [x] Step 3: Pull/push handlers, replication against real RxDB, endpoint adapters, sync state (commits: `feat: map RxDB pulls and pushes to today's endpoints`, `test: expect lists and tasks to replicate with the server`, `feat: replicate lists and tasks with the server`)
-- [x] Step 4: Import-boundary lint rule (commit: `chore: keep RxDB inside services/sync`). Bundle size is measured in DevTask 21, when the store is first loaded.
+- [x] Step 4: Import-boundary lint rule (commit: `chore: keep RxDB inside services/sync`). Bundle size is measured in DevTask 22, when the store is first loaded.
 
-### DevTask 21: Lists, tasks and Recently Deleted on RxDB
+### DevTask 21: Sync Client; device preferences in localStorage
 
-**Files:** ~10 (`services/sync/sync-client.ts`, `useLists.sync`, `useTasks.sync`, `useRecentlyDeleted.sync`, `useSyncState`, `list-` and `task-service-client`, `service-client`, `flush-sync-queue`; deletes `useLists.default-list`, `useLists.positions`, `broadcast-*`) + E2E.
-**Branch:** `feat/online-offline-modes-s7-dt21-hooks-on-rxdb`
+**Files:** 2 (`services/sync/sync-client.ts` new, `preferences/deviceStore.ts`) + E2E helpers.
+**Branch:** `feat/online-offline-modes-s7-dt21-sync-client`
 
-- [ ] Step 1: Failing Sync Client and hook tests (commit: `test: expect the sync path to read and write through RxDB`)
-- [ ] Step 2: Sync Client with positions and default list (commit: `feat: a Sync Client over RxDB, with offline positions and the default list behind it`)
-- [ ] Step 3: Hooks and service clients switched; old helpers deleted (commit: `feat: run Offline Mode on RxDB replication`)
-- [ ] Step 4: E2E `task_list-offline-sync` green on RxDB, new `offline_sync` (commit: `test: offline journeys on RxDB`)
+- [x] Step 1: Failing Sync Client and `deviceStore` tests (commit: `test: expect a Sync Client over RxDB, and device preferences in localStorage`)
+- [x] Step 2: `deviceStore` on `localStorage`; E2E reads preferences from `localStorage` (commit: `feat: keep device preferences in localStorage on both paths`)
+- [x] Step 3: Sync Client (commit: `feat: a Sync Client over RxDB, with offline positions and the default list behind it`)
 
-### DevTask 22: Remove the hand-rolled sync; close out
+### DevTask 22: Lists, tasks and Recently Deleted on RxDB
 
-**Files:** ~5 changed (`sw.ts`, `deviceStore.ts`, `services/records.ts` new, two importers of the record types) + deletions of `sync/` and `db/`.
-**Branch:** `feat/online-offline-modes-s7-dt22-remove-old-sync`
+**Files:** ~9 (`useLists.sync`, `useTasks.sync`, `useRecentlyDeleted.sync`, `useLists`, `useTasks`, `useSyncState`, `flush-sync-queue`, `main.tsx`; deletes `useSyncDiscrepancy`) + E2E. Files left without importers go in DevTask 23.
+**Branch:** `feat/online-offline-modes-s7-dt22-hooks-on-rxdb`
 
-- [ ] Step 1: Failing `deviceStore` test for `localStorage` only (commit: `test: expect device preferences in localStorage only`)
-- [ ] Step 2: `deviceStore`, record types moved, `sw.ts` sync listener removed, `sync/` and `db/` deleted (commit: `feat: remove the hand-rolled sync queue`)
-- [ ] Step 3: Close-out docs (commit: `feat: close out offline sync on RxDB`, docs in body bullets)
+- [ ] Step 1: Failing hook tests (commit: `test: expect the sync path to read and write through RxDB`)
+- [ ] Step 2: Hooks switched to the Sync Client (commit: `feat: run Offline Mode on RxDB replication`)
+- [ ] Step 3: E2E `task_list-offline-sync` green on RxDB, new `offline_sync` (commit: `test: offline journeys on RxDB`)
+
+### DevTask 23: Remove the hand-rolled sync; close out
+
+**Files:** ~6 changed (`sw.ts`, `services/records.ts` new, the service-client shims, importers of the record types) + deletions of `sync/`, `db/` and the hooks left without importers.
+**Branch:** `feat/online-offline-modes-s7-dt23-remove-old-sync`
+
+- [ ] Step 1: Record types moved, `sw.ts` sync listener removed, `sync/` and `db/` deleted (commit: `feat: remove the hand-rolled sync queue`)
+- [ ] Step 2: Close-out docs (commit: `feat: close out offline sync on RxDB`, docs in body bullets)
 
 ---
 
@@ -241,6 +252,7 @@ Drafting rulings (mine, open to review):
 - **S7-9** DevTask 18 split into 18 (screen) and 19 (pending dots, ceiling), as the spec allowed when it passed 10 files; later DevTasks renumbered 20-22.
 - **S7-10** Idempotency keys are `{id}:{updated_at}:{change}`: RxDB's push rows carry no revision, and each local write sets a new `updated_at`.
 - **S7-11** Development builds wrap storage in RxDB's Ajv schema validator, which dev-mode requires; production loads neither.
+- **S7-12** DevTask 21 split into 21 (Sync Client, preferences) and 22 (hooks switched), for the same reason as S7-9; close-out renumbered 23. Device preferences move in 21 because opening the store deletes the old database.
 
 - **S7-6** RxDB database is named `psykl-offline`, so deleting `psykl` can never touch it.
 - **S7-7** Conflicts take the server's row: the server already keeps the newer `updated_at`, so "newer edit wins" holds without a client conflict handler. A refused write (4xx) is dropped silently, matching the API path (Spec 4).
