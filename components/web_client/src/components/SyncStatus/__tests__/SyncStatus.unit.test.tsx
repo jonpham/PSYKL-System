@@ -5,33 +5,25 @@ import { describe, expect, it, vi } from 'vitest';
 import { SyncStatus } from '../SyncStatus';
 
 describe('SyncStatus', () => {
-  it('reads as clear when nothing is queued or failed', () => {
+  it('reads as clear when every change is synced', () => {
     // Arrange
-    render(<SyncStatus active={false} failedCount={0} onOpen={vi.fn()} queuedCount={0} />);
+    render(<SyncStatus active={false} onOpen={vi.fn()} state="synced" />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Sync clear' })).toHaveAttribute('data-status', 'clear');
   });
 
-  it('asks for attention when a change is queued', () => {
+  it.each(['waiting', 'unreachable'] as const)('asks for attention when %s', (state) => {
     // Arrange
-    render(<SyncStatus active={false} failedCount={0} onOpen={vi.fn()} queuedCount={1} />);
+    render(<SyncStatus active={false} onOpen={vi.fn()} state={state} />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Sync needs attention' })).toHaveAttribute('data-status', 'attention');
   });
 
-  it('asks for attention when a change failed permanently', () => {
-    // Arrange
-    render(<SyncStatus active={false} failedCount={2} onOpen={vi.fn()} queuedCount={0} />);
-
-    // Assert
-    expect(screen.getByRole('button', { name: 'Sync needs attention' })).toBeInTheDocument();
-  });
-
   it('marks itself as the current destination while Sync is open', () => {
     // Arrange
-    render(<SyncStatus active failedCount={0} onOpen={vi.fn()} queuedCount={0} />);
+    render(<SyncStatus active onOpen={vi.fn()} state="synced" />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Sync clear' })).toHaveAttribute('aria-current', 'page');
@@ -41,7 +33,7 @@ describe('SyncStatus', () => {
     // Arrange
     const user = userEvent.setup();
     const onOpen = vi.fn();
-    render(<SyncStatus active={false} failedCount={0} onOpen={onOpen} queuedCount={0} />);
+    render(<SyncStatus active={false} onOpen={onOpen} state="synced" />);
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Sync clear' }));

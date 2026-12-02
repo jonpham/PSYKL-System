@@ -6,7 +6,7 @@ completed_at:
 created_at: 2026-12-01
 initiative: online-offline-modes
 spec_number: 7
-devtasks_total: 4
+devtasks_total: 5
 devtasks_complete: 0
 honors_decisions:
   - 1
@@ -81,14 +81,21 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 
 ## Implementation Components
 
-### DevTask 18: one-line Sync screen, retired sync UI (UI first)
+### DevTask 18: one-line Sync screen (UI first)
 
 - `src/components/SyncView/SyncView.tsx`: takes `state: SyncState` (`'synced' | 'waiting' | 'unreachable'`) and renders one line: "All changes synced." / "Changes waiting to sync." / "Can't reach PSYKL." The Waiting, Could-not-be-sent and Replaced sections go.
-- `src/hooks/useSyncState.ts` (new; replaces `useSyncRecords.ts` and `useSyncDiscrepancy.ts`): `useSyncState(): SyncState`. Until DevTask 20 it derives from the old queue (`waiting` when queued > 0; `unreachable` when queued > 0 and `navigator.onLine` is false).
+- `src/hooks/useSyncState.ts` (new; replaces `useSyncRecords.ts`): `useSyncState(): SyncState`. Until DevTask 21 it derives from the old queue through `useSyncDiscrepancy` (`waiting` when queued > 0; `unreachable` when queued > 0 and `navigator.onLine` is false).
 - `SyncDestination.tsx`, `HeaderSyncStatus.tsx`, `SyncStatus.tsx`: the control takes `state`; "Sync clear" when `synced`, "Sync needs attention" otherwise.
-- Retired: `SyncStatus/useFailedSyncCount.ts`, `TaskList/usePendingTaskIds.ts` (and the row's `isPending` dot), the 25-change nag and the 100-change ceiling ("Reconnect to keep adding.") in `TaskList.tsx` and `sync/sync-discrepancy.ts`, `preferences/staleWrites.ts`.
+- Deleted: `SyncStatus/useFailedSyncCount.ts`, `hooks/useSyncRecords.ts`. Failed and replaced records stop being shown; the old code that writes them goes in DevTask 22.
 
-### DevTask 19: the RxDB store and its replication (not yet wired)
+### DevTask 19: retire pending-sync dots and the write ceiling
+
+- `TaskList.tsx`: no `usePendingTaskIds`, no ceiling check; New Task is always "New Task".
+- `TaskRow.tsx`, `EditableTaskRow.tsx`: the `isPending` prop and its delayed dot go.
+- `sync/sync-client.ts`: no longer refuses writes at 100 queued; `sync/sync-discrepancy.ts` keeps only what `useSyncDiscrepancy` needs until DevTask 21.
+- Deleted: `TaskList/usePendingTaskIds.ts`.
+
+### DevTask 20: the RxDB store and its replication (not yet wired)
 
 - Dependencies: `rxdb@^17.6.0`, `rxjs@^7.8.2` (Dexie comes with RxDB's `storage-dexie`). Dev-mode plugin in development builds only.
 - `src/services/sync/database.ts`: `openOfflineDatabase(): Promise<OfflineDatabase>`: deletes the old `psykl` IDB database once, then creates `psykl-offline` with `lists` and `tasks`, `multiInstance: true`.
@@ -96,14 +103,14 @@ No API surface. Replication uses today's endpoints (ruling S7-5):
 - `src/services/sync/replication.ts`: `startReplication(db, api): Replication` for both collections, with the pull and push handlers above, `retryTime` 30 s, `waitForLeadership: true`. Re-sync on window focus, the `online` event, and every 30 s while visible (replaces `sync/page-triggers.ts`).
 - `src/services/sync/sync-state.ts`: `SyncState` from replication: `unreachable` after a pull or push error until the next success; `waiting` while a local write has not been pushed; else `synced`.
 
-### DevTask 20: lists, tasks and Recently Deleted on RxDB
+### DevTask 21: lists, tasks and Recently Deleted on RxDB
 
 - `src/services/sync/sync-client.ts` (new, replaces `sync/sync-client.ts`): the only module hooks see. Per entity: `subscribe(listener): () => void`, `getSnapshot(): readonly T[]`, plus `create`/`update`/`remove`/`restore`. Also `subscribeSyncState`/`getSyncState`, and `flush(timeoutMs): Promise<void>` (Decision 11: re-sync and wait for in-sync, give up after the timeout). No RxDB or RxJS type leaves this file (Decisions 9, 14).
 - Decision 7 lands here: `lists.create(title)` computes the provisional `position` from the local lists; the Sync Client inserts a local default list (`DEFAULT_LIST_ID`, `updated_at` epoch) when none exists, which the first pull overwrites; push never `POST`s `DEFAULT_LIST_ID` (the server seeds it, Decision 15).
 - `useLists.sync.ts`, `useTasks.sync.ts`, `useRecentlyDeleted.sync.ts` read through `useSyncExternalStore` over the Sync Client. `useSyncState` switches to `getSyncState`. `services/flush-sync-queue.ts` calls `flush(5_000)`.
 - `useLists.default-list.ts`, `useLists.positions.ts`, `hooks/broadcast-channel.ts`, `hooks/broadcast-notify.ts` deleted.
 
-### DevTask 21: remove the old sync code, close out
+### DevTask 22: remove the old sync code, close out
 
 - Deleted: `src/sync/` and `src/db/` (with their tests), the `sync` listener in `src/sw.ts` (Background Sync retired, ruling S7-4), `e2e/helpers/idb-storage.ts` reads of the old database.
 - `ListRecord`/`TaskRecord` move from `db/idb.types.ts` to `src/services/records.ts`, imported by both paths.
@@ -152,48 +159,56 @@ None: no server change.
 
 ### TDD order during implementation
 
-Per DevTask: unit tests red → implementation → green → E2E written (or re-pointed) and green on the rebuilt stack. DevTask 19 has no E2E of its own; its behaviour reaches users in DevTask 20.
+Per DevTask: unit tests red → implementation → green → E2E written (or re-pointed) and green on the rebuilt stack. DevTask 20 has no E2E of its own; its behaviour reaches users in DevTask 21.
 
 ---
 
 ## DevTasks
 
-Four DevTasks, UI first, stacked as drafts (19 on 18, 20 on 19, 21 on 20). Each ≤10 production behaviour files; deletions of whole files are listed but are the bulk of 18 and 21.
+Five DevTasks, UI first, stacked as drafts (each on the one before). DevTask 18 was split in two during implementation (ruling S7-9). Each ≤10 production behaviour files; whole-file deletions are listed with each.
 
-### DevTask 18: One-line Sync screen; retire the old sync UI
+### DevTask 18: One-line Sync screen
 
-**Files:** ~10 (`SyncView`, `SyncDestination`, `HeaderSyncStatus`, `SyncStatus`, `useSyncState` new; `TaskList`, `TaskRow`; deletes `useFailedSyncCount`, `usePendingTaskIds`, `useSyncRecords`, `useSyncDiscrepancy`, `staleWrites`) + E2E. Splits in two (screen / retirements) if the count exceeds 10.
+**Files:** ~7 (`SyncView`, `SyncDestination`, `HeaderSyncStatus`, `SyncStatus`, `useSyncState` new; deletes `useFailedSyncCount`, `useSyncRecords`) + E2E.
 **Branch:** `feat/online-offline-modes-s7-dt18-sync-screen`
 
 - [ ] Step 1: Failing unit tests and stories for the three states (commit: `test: expect a one-line Sync screen`)
 - [ ] Step 2: `SyncView`, `SyncStatus`, `useSyncState` on the old queue (commit: `feat: tell the user in one line whether their changes are synced`)
-- [ ] Step 3: Retire pending dots, the 25-change nag, the ceiling, failed and replaced records; delete `offline_pressure` E2E and the pending-dot test (commit: `feat: retire the old sync queue's screens`)
-- [ ] Step 4: E2E `sync_view` rewritten (commit: `test: sync screen journeys`)
+- [ ] Step 3: E2E `sync_view` rewritten; the replaced-edit test retired (commit: `test: sync screen journeys`)
 
-### DevTask 19: RxDB store and replication
+### DevTask 19: Retire pending-sync dots and the write ceiling
+
+**Files:** ~6 (`TaskList`, `TaskRow`, `EditableTaskRow`, `sync/sync-client`, `sync/sync-discrepancy`; deletes `usePendingTaskIds`) + E2E.
+**Branch:** `feat/online-offline-modes-s7-dt19-retire-queue-ui`
+
+- [ ] Step 1: Failing tests: no pending label, New Task offered at any queue length (commit: `test: expect no pending dots and no write ceiling`)
+- [ ] Step 2: Retire them (commit: `feat: retire pending-sync dots and the offline write ceiling`)
+- [ ] Step 3: Delete `offline_pressure` E2E and the pending-dot E2E test (commit: `test: drop journeys for retired sync UI`)
+
+### DevTask 20: RxDB store and replication
 
 **Files:** ~5 (`services/sync/database.ts`, `schema.ts`, `replication.ts`, `sync-state.ts`, `index.ts`) + `package.json`, ESLint rule.
-**Branch:** `feat/online-offline-modes-s7-dt19-rxdb-replication`
+**Branch:** `feat/online-offline-modes-s7-dt20-rxdb-replication`
 
 - [ ] Step 1: Failing unit tests for pull, push, state and database (commit: `test: expect RxDB replication against today's endpoints`)
 - [ ] Step 2: Dependencies, database and schemas (commit: `feat: open an RxDB store on Dexie for Offline Mode`)
 - [ ] Step 3: Replication and sync state (commit: `feat: replicate lists and tasks with the server`)
 - [ ] Step 4: Import-boundary lint rule; record the bundle-size change in the PR (commit: `chore: keep RxDB inside services/sync`)
 
-### DevTask 20: Lists, tasks and Recently Deleted on RxDB
+### DevTask 21: Lists, tasks and Recently Deleted on RxDB
 
 **Files:** ~10 (`services/sync/sync-client.ts`, `useLists.sync`, `useTasks.sync`, `useRecentlyDeleted.sync`, `useSyncState`, `list-` and `task-service-client`, `service-client`, `flush-sync-queue`; deletes `useLists.default-list`, `useLists.positions`, `broadcast-*`) + E2E.
-**Branch:** `feat/online-offline-modes-s7-dt20-hooks-on-rxdb`
+**Branch:** `feat/online-offline-modes-s7-dt21-hooks-on-rxdb`
 
 - [ ] Step 1: Failing Sync Client and hook tests (commit: `test: expect the sync path to read and write through RxDB`)
 - [ ] Step 2: Sync Client with positions and default list (commit: `feat: a Sync Client over RxDB, with offline positions and the default list behind it`)
 - [ ] Step 3: Hooks and service clients switched; old helpers deleted (commit: `feat: run Offline Mode on RxDB replication`)
 - [ ] Step 4: E2E `task_list-offline-sync` green on RxDB, new `offline_sync` (commit: `test: offline journeys on RxDB`)
 
-### DevTask 21: Remove the hand-rolled sync; close out
+### DevTask 22: Remove the hand-rolled sync; close out
 
 **Files:** ~5 changed (`sw.ts`, `deviceStore.ts`, `services/records.ts` new, two importers of the record types) + deletions of `sync/` and `db/`.
-**Branch:** `feat/online-offline-modes-s7-dt21-remove-old-sync`
+**Branch:** `feat/online-offline-modes-s7-dt22-remove-old-sync`
 
 - [ ] Step 1: Failing `deviceStore` test for `localStorage` only (commit: `test: expect device preferences in localStorage only`)
 - [ ] Step 2: `deviceStore`, record types moved, `sw.ts` sync listener removed, `sync/` and `db/` deleted (commit: `feat: remove the hand-rolled sync queue`)
@@ -223,6 +238,8 @@ Operator, 2026-12-01 ("recommended"):
 
 Drafting rulings (mine, open to review):
 
+- **S7-9** DevTask 18 split into 18 (screen) and 19 (pending dots, ceiling), as the spec allowed when it passed 10 files; later DevTasks renumbered 20-22.
+
 - **S7-6** RxDB database is named `psykl-offline`, so deleting `psykl` can never touch it.
 - **S7-7** Conflicts take the server's row: the server already keeps the newer `updated_at`, so "newer edit wins" holds without a client conflict handler. A refused write (4xx) is dropped silently, matching the API path (Spec 4).
 - **S7-8** The Sync Client exposes `subscribe`/`getSnapshot` pairs (Decision 14 left the mechanism open).
@@ -231,10 +248,10 @@ Drafting rulings (mine, open to review):
 
 ## Open Questions / Risks
 
-- **Bundle size:** RxDB, Dexie and RxJS add weight to a PWA that also serves the API path. Mitigation: the sync path's modules load with a dynamic `import()` only when Offline Mode is on; DevTask 19 reports the gzip delta.
-- **Delete and restore must move `updated_at`** for the checkpoint to see them. DevTask 19 checks `service-task`; if not, the checkpoint uses `max(updated_at, deleted_at)`.
+- **Bundle size:** RxDB, Dexie and RxJS add weight to a PWA that also serves the API path. Mitigation: the sync path's modules load with a dynamic `import()` only when Offline Mode is on; DevTask 20 reports the gzip delta.
+- **Delete and restore must move `updated_at`** for the checkpoint to see them. DevTask 20 checks `service-task`; if not, the checkpoint uses `max(updated_at, deleted_at)`.
 - **Purged rows** (gone from the server after 30 days) stay in the local store; Recently Deleted's 30-day filter hides them. Known gap.
-- **Full pulls** grow with the data; fine for one user, measured in DevTask 19.
+- **Full pulls** grow with the data; fine for one user, measured in DevTask 20.
 - `fake-indexeddb` with RxDB's Dexie storage in Vitest is unproven here; fallback is RxDB's memory storage in unit tests only.
 - The flaky `App.selection` unit test (about 1 in 3) is unrelated and stays a known gap.
 
