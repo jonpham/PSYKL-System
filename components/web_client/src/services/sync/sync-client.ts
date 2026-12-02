@@ -4,6 +4,7 @@ import type { RxCollection } from 'rxdb';
 import type { List, Task } from '../../api/client';
 import { DEFAULT_LIST_ID } from '../default-list';
 import { type OfflineDatabase, openOfflineDatabase } from './database';
+import { nextPosition, positionBetween } from './positions';
 import { remotes } from './remotes';
 import { type Remotes, type Replication, startReplication } from './replication';
 import { createSyncStateTracker, type SyncState } from './sync-state';
@@ -30,6 +31,8 @@ interface ListStore extends EntityStore<List> {
 }
 
 interface SyncClient {
+  /** Stops replication; `close` keeps the store, `destroy` deletes it (tests). */
+  close(): Promise<void>;
   destroy(): Promise<void>;
   /** Sends and pulls now, giving up after `timeoutMs` (Decision 11). */
   flush(timeoutMs: number): Promise<void>;
@@ -88,18 +91,6 @@ function createStore<T extends { id: string }>(collection: Promise<RxCollection<
   };
 }
 
-function openLists(lists: List[]): List[] {
-  return lists.filter((list) => list.deleted_at === null).sort((a, b) => (a.position < b.position ? -1 : 1));
-}
-
-function respace(lists: List[]): List[] {
-  let previous: string | null = null;
-  return lists.map((list) => {
-    previous = generateKeyBetween(previous, null);
-    return { ...list, position: previous };
-  });
-}
-
 /**
  * The only module the sync path's hooks see (online-offline-modes Decisions 9
  * and 14): snapshots and saves over RxDB, with no RxDB or RxJS type leaving it.
@@ -121,11 +112,18 @@ function createSyncClient({ open, remotes }: SyncClientOptions): SyncClient {
     () => tracker.localWrite(),
   );
 
+  async function stop(): Promise<OfflineDatabase> {
+    await Promise.all([lists.close(), tasks.close()]);
+    await (await replication).stop();
+    return database;
+  }
+
   return {
+    async close() {
+      await (await stop()).close();
+    },
     async destroy() {
-      await Promise.all([lists.close(), tasks.close()]);
-      await (await replication).stop();
-      await (await database).remove();
+      await (await stop()).remove();
     },
     async flush(timeoutMs) {
       const running = await replication;
@@ -134,20 +132,8 @@ function createSyncClient({ open, remotes }: SyncClientOptions): SyncClient {
     },
     lists: {
       ...lists.store,
-      nextPosition() {
-        const last = openLists([...lists.store.getSnapshot().rows]).at(-1);
-        return generateKeyBetween(last?.position ?? null, null);
-      },
-      positionBetween(before, after) {
-        try {
-          return { position: generateKeyBetween(before?.position ?? null, after?.position ?? null), respaced: [] };
-        } catch {
-          const respaced = respace(openLists([...lists.store.getSnapshot().rows]));
-          const positionOf = (list: List | null) =>
-            list === null ? null : (respaced.find((each) => each.id === list.id)?.position ?? list.position);
-          return { position: generateKeyBetween(positionOf(before), positionOf(after)), respaced };
-        }
-      },
+      nextPosition: () => nextPosition(lists.store.getSnapshot().rows),
+      positionBetween: (before, after) => positionBetween(lists.store.getSnapshot().rows, before, after),
     },
     syncState: { getSnapshot: tracker.getState, subscribe: tracker.subscribe },
     tasks: tasks.store,
@@ -162,6 +148,13 @@ function getSyncClient(): SyncClient {
   return shared;
 }
 
+/** Stops syncing when Offline Mode turns off, keeping the store (Decision 11; Spec 4 gap). */
+async function closeSyncClient(): Promise<void> {
+  const closing = shared;
+  shared = undefined;
+  await closing?.close();
+}
+
 /** Replaces the shared client in tests; the one it replaces is destroyed. */
 async function setSyncClientForTest(client: SyncClient | undefined): Promise<void> {
   const previous = shared;
@@ -171,5 +164,5 @@ async function setSyncClientForTest(client: SyncClient | undefined): Promise<voi
   }
 }
 
-export { createSyncClient, getSyncClient, setSyncClientForTest };
+export { closeSyncClient, createSyncClient, getSyncClient, setSyncClientForTest };
 export type { EntityStore, ListStore, Snapshot, SyncClient };
