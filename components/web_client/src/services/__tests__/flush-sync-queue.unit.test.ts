@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-const { mockFlush } = vi.hoisted(() => ({ mockFlush: vi.fn() }));
-vi.mock('../sync/sync-client', () => ({ getSyncClient: () => ({ flush: mockFlush }) }));
+const { mockClose, mockFlush } = vi.hoisted(() => ({ mockClose: vi.fn(), mockFlush: vi.fn() }));
+vi.mock('../sync/sync-client', () => ({ closeSyncClient: mockClose, getSyncClient: () => ({ flush: mockFlush }) }));
 
 import { FLUSH_TIMEOUT_MS, flushSyncQueue } from '../flush-sync-queue';
 
@@ -29,5 +29,17 @@ describe('flushSyncQueue', () => {
 
     // When / Then
     await expect(flushSyncQueue()).resolves.toBeUndefined();
+  });
+
+  it('stops syncing once the flush is over, so nothing is sent while Offline Mode is off', async () => {
+    // Given
+    mockFlush.mockResolvedValue(undefined);
+
+    // When
+    await flushSyncQueue();
+
+    // Then
+    expect(mockClose).toHaveBeenCalledTimes(1);
+    expect(mockClose.mock.invocationCallOrder[0]).toBeGreaterThan(mockFlush.mock.invocationCallOrder[0]!);
   });
 });
