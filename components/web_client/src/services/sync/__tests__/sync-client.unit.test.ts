@@ -6,7 +6,13 @@ import type { List, Task } from '../../../api/client';
 import { fakeServer } from '../../../test/sync-client';
 import { DEFAULT_LIST_ID } from '../../default-list';
 import { openOfflineDatabase } from '../database';
-import { createSyncClient, type SyncClient } from '../sync-client';
+import {
+  closeSyncClient,
+  createSyncClient,
+  getSyncClient,
+  setSyncClientForTest,
+  type SyncClient,
+} from '../sync-client';
 import { list, task } from './fixtures';
 
 let client: SyncClient | undefined;
@@ -92,5 +98,21 @@ describe('createSyncClient (Unit)', () => {
 
     // When / Then
     await expect(client.flush(50)).resolves.toBeUndefined();
+  });
+
+  it('keeps what it stored when closed, and opens again on next use', async () => {
+    // Given
+    const { client } = start([defaultList]);
+    await setSyncClientForTest(client);
+    await client.tasks.save(task({ title: 'kept' }));
+
+    // When
+    await closeSyncClient();
+    const reopened = getSyncClient();
+
+    // Then
+    expect(reopened).not.toBe(client);
+    await vi.waitFor(() => expect(reopened.tasks.getSnapshot().rows.map((row) => row.title)).toContain('kept'));
+    await setSyncClientForTest(undefined);
   });
 });
