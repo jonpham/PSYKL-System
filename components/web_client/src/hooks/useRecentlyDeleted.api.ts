@@ -1,16 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
-import type { Task } from '../api/client';
+import type { List, Task } from '../api/client';
 import { listDeletedRemote } from '../api/deleted.api-client';
-import type { ListRecord } from '../db/idb.types';
 import { LISTS_QUERY_KEY, RECENTLY_DELETED_QUERY_KEY, TASKS_QUERY_KEY } from './query-keys';
 import type { UseRecentlyDeletedResult } from './useRecentlyDeleted';
 import { cascadedWith, type DeletedItem, toDeletedItems } from './useRecentlyDeleted.items';
 import { useServiceClients } from './useServiceClients';
 
 interface DeletedRows {
-  lists: ListRecord[];
+  lists: List[];
   tasks: Task[];
 }
 

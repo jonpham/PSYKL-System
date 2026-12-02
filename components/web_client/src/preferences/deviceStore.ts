@@ -1,4 +1,4 @@
-import type { JsonValue } from '../db/idb.types';
+type JsonValue = boolean | number | string | null | JsonValue[] | { [key: string]: JsonValue };
 
 const LOCAL_PREFIX = 'psykl:';
 

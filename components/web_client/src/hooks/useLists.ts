@@ -1,4 +1,4 @@
-import type { ListRecord } from '../db/idb.types';
+import type { List } from '../api/client';
 import { useListsApiClient } from './useLists.api';
 import { useListsSyncClient } from './useLists.sync';
 import { useUserSettings } from './useUserSettings';
@@ -6,10 +6,10 @@ import { useUserSettings } from './useUserSettings';
 interface UseListsResult {
   /** False for the default list (Decision 16) and for the last remaining list. */
   canDeleteList(id: string): boolean;
-  createList(title: string): Promise<ListRecord>;
+  createList(title: string): Promise<List>;
   deleteList(id: string, deletedAt?: string): Promise<void>;
-  lists: ListRecord[];
-  moveList(id: string, before: ListRecord | null, after: ListRecord | null): Promise<void>;
+  lists: List[];
+  moveList(id: string, before: List | null, after: List | null): Promise<void>;
   renameList(id: string, title: string): Promise<void>;
 }
 

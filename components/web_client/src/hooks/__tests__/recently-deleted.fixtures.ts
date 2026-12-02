@@ -1,8 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 
-import type { Task } from '../../api/client';
-import type { ListRecord } from '../../db/idb.types';
+import type { List, Task } from '../../api/client';
 import { DEFAULT_LIST_ID } from '../../services/default-list';
 import { createApiPathWrapper } from '../../test/api-path-wrapper';
 import { server } from '../../test/setup';
@@ -26,7 +25,7 @@ function task(id: string, title: string, extra: Partial<Task> = {}): Task {
   };
 }
 
-const groceries: ListRecord = {
+const groceries: List = {
   created_at: now,
   deleted_at: now,
   id: groceriesId,
@@ -38,7 +37,7 @@ const groceries: ListRecord = {
 };
 
 /** A server whose Recently Deleted shrinks as rows are restored. */
-function serverDeleted(initial: { lists?: ListRecord[]; tasks?: Task[] }) {
+function serverDeleted(initial: { lists?: List[]; tasks?: Task[] }) {
   const rows = { lists: [...(initial.lists ?? [])], tasks: [...(initial.tasks ?? [])] };
   const restored: string[] = [];
   server.use(

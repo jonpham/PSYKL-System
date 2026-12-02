@@ -1,5 +1,4 @@
-import type { Task } from '../api/client';
-import type { ListRecord } from '../db/idb.types';
+import type { List, Task } from '../api/client';
 
 // 30-day Recently Deleted retention window — mirrors service-task's
 // RECENTLY_DELETED_WINDOW_MS (duplicated per-file there too, across
@@ -18,7 +17,7 @@ interface DeletedItem {
   type: 'list' | 'task';
 }
 
-function toDeletedItems(tasks: Task[], lists: ListRecord[]): DeletedItem[] {
+function toDeletedItems(tasks: Task[], lists: List[]): DeletedItem[] {
   const now = Date.now();
   const taskItems = tasks
     .filter((task) => task.deleted_at !== null && withinWindow(task.deleted_at, now))
@@ -39,7 +38,7 @@ function toDeletedItems(tasks: Task[], lists: ListRecord[]): DeletedItem[] {
  * derivable without a column of its own. A task deleted on its own at another
  * moment keeps its own deletion, even when its list is gone too.
  */
-function cascadedWith(list: ListRecord, tasks: Task[]): Task[] {
+function cascadedWith(list: List, tasks: Task[]): Task[] {
   return tasks.filter((task) => task.list_id === list.id && task.deleted_at === list.deleted_at);
 }
 

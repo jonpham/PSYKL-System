@@ -3,13 +3,13 @@ import { generateKeyBetween } from 'fractional-indexing';
 import { useCallback, useMemo } from 'react';
 import { v7 as uuidv7 } from 'uuid';
 
-import type { ListRecord } from '../db/idb.types';
+import type { List } from '../api/client';
 import { isDefaultList } from '../services/default-list';
 import { LISTS_QUERY_KEY, RECENTLY_DELETED_QUERY_KEY } from './query-keys';
 import type { UseListsResult } from './useLists';
 import { useServiceClients } from './useServiceClients';
 
-const NO_LISTS: ListRecord[] = [];
+const NO_LISTS: List[] = [];
 
 /**
  * The online-only path for Lists (Offline Mode off). The server is the source
@@ -27,8 +27,8 @@ function useListsApiClient(): UseListsResult {
   const lists = useMemo(() => (data ? visibleLists(data) : NO_LISTS), [data]);
 
   const store = useCallback(
-    (saved: ListRecord) => {
-      queryClient.setQueryData<ListRecord[]>(LISTS_QUERY_KEY, (current = []) =>
+    (saved: List) => {
+      queryClient.setQueryData<List[]>(LISTS_QUERY_KEY, (current = []) =>
         visibleLists([...current.filter((item) => item.id !== saved.id), saved]),
       );
     },
@@ -38,12 +38,12 @@ function useListsApiClient(): UseListsResult {
   const canDeleteList = useCallback((id: string) => lists.length > 1 && !isDefaultList(id), [lists]);
 
   const createList = useCallback(
-    async (title: string): Promise<ListRecord> => {
+    async (title: string): Promise<List> => {
       const id = uuidv7();
       const now = new Date().toISOString();
       // The direct shim sends only `body`; the optimistic record is a sync-path
       // argument, so its empty position is never stored or shown.
-      const optimistic: ListRecord = {
+      const optimistic: List = {
         created_at: now,
         deleted_at: null,
         id,
@@ -67,7 +67,7 @@ function useListsApiClient(): UseListsResult {
         return;
       }
       const deleted_at = deletedAt ?? new Date().toISOString();
-      const deleted: ListRecord = { ...existing, deleted_at, updated_at: deleted_at };
+      const deleted: List = { ...existing, deleted_at, updated_at: deleted_at };
       await listServiceClient.delete(id, { deleted_at }, deleted);
       store(deleted);
       void queryClient.invalidateQueries({ queryKey: RECENTLY_DELETED_QUERY_KEY });
@@ -76,7 +76,7 @@ function useListsApiClient(): UseListsResult {
   );
 
   const moveList = useCallback(
-    async (id: string, before: ListRecord | null, after: ListRecord | null): Promise<void> => {
+    async (id: string, before: List | null, after: List | null): Promise<void> => {
       const existing = lists.find((item) => item.id === id);
       if (!existing) {
         return;
@@ -106,7 +106,7 @@ function useListsApiClient(): UseListsResult {
 
 /** Open lists in position order; positions compare as plain strings, matching
  * the server's `COLLATE "C"`. */
-function visibleLists(lists: ListRecord[]): ListRecord[] {
+function visibleLists(lists: List[]): List[] {
   return lists
     .filter((item) => item.deleted_at === null)
     .sort((left, right) => (left.position < right.position ? -1 : left.position > right.position ? 1 : 0));

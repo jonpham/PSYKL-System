@@ -2,13 +2,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
 
-import type { ListRecord } from '../../db/idb.types';
+import type { List } from '../../api/client';
 import { DEFAULT_LIST_ID } from '../../services/default-list';
 import { createApiPathWrapper } from '../../test/api-path-wrapper';
 import { server } from '../../test/setup';
 import { useListsApiClient } from '../useLists.api';
 
-function list(id: string, title: string, position: string): ListRecord {
+function list(id: string, title: string, position: string): List {
   const at = '2026-11-14T10:00:00.000Z';
   return {
     created_at: at,
@@ -25,7 +25,7 @@ function list(id: string, title: string, position: string): ListRecord {
 const tasksList = list(DEFAULT_LIST_ID, 'Tasks', 'a0');
 const groceries = list('0199cccc-0000-7000-8000-000000000001', 'Groceries', 'a2');
 
-function serverHolds(lists: ListRecord[]) {
+function serverHolds(lists: List[]) {
   server.use(http.get('*/lists', () => HttpResponse.json(lists)));
 }
 

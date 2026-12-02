@@ -1,15 +1,9 @@
-import 'fake-indexeddb/auto';
-
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { listSyncQueue } from '../../db/idb';
 import { readAppearance, writeAppearance } from '../appearance';
 import { readContrast, writeContrast } from '../contrast';
 
-afterEach(async () => {
-  await deleteDB('psykl');
-});
+afterEach(() => {});
 
 describe('appearance preference', () => {
   it('defers to the device until the user chooses otherwise', async () => {
@@ -25,12 +19,12 @@ describe('appearance preference', () => {
     await expect(readAppearance()).resolves.toBe('dark');
   });
 
-  it('never enqueues the choice for sync', async () => {
+  it('keeps the choice on this device only', async () => {
     // Given — appearance is a property of this device, not of the account
     await writeAppearance('light');
 
     // When / Then
-    await expect(listSyncQueue()).resolves.toHaveLength(0);
+    expect(localStorage.getItem('psykl:pref:appearance')).toBe('"light"');
   });
 
   it('falls back to the device default when the stored value is not a choice', async () => {
@@ -57,12 +51,12 @@ describe('contrast preference', () => {
     await expect(readContrast()).resolves.toBe('increased');
   });
 
-  it('never enqueues the choice for sync', async () => {
+  it('keeps the contrast choice on this device only', async () => {
     // Given
     await writeContrast('increased');
 
     // When / Then
-    await expect(listSyncQueue()).resolves.toHaveLength(0);
+    expect(localStorage.getItem('psykl:pref:contrast')).toBe('"increased"');
   });
 
   it('composes with an appearance rather than replacing it', async () => {

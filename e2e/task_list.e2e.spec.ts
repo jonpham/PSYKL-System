@@ -1,6 +1,5 @@
 import type { Page } from '@playwright/test';
 
-import { listLocalSyncQueue } from './helpers/idb-storage';
 import { expect, test } from './helpers/isolated-test';
 
 test.describe('Task list', () => {
@@ -101,7 +100,6 @@ test.describe('Task list', () => {
     const edited = `final ${Date.now()}`;
     await createTask(page, original);
     await expect(page.getByText(original)).toBeVisible();
-    await expectSyncQueueEmpty(page);
 
     await editTaskTitle(page, original, edited);
 
@@ -115,7 +113,6 @@ test.describe('Task list', () => {
     await page.goto('/');
     const title = `finish report ${Date.now()}`;
     await createTask(page, title);
-    await expectSyncQueueEmpty(page);
 
     // click() (not check()): the checkbox is controlled and only flips checked
     // after the optimistic update round-trips through IndexedDB, so check()'s
@@ -167,10 +164,6 @@ async function editTaskTitle(page: Page, currentTitle: string, nextTitle: string
   const input = page.getByRole('textbox', { name: /edit title/i });
   await input.fill(nextTitle);
   await input.press('Enter');
-}
-
-async function expectSyncQueueEmpty(page: Page): Promise<void> {
-  await expect.poll(async () => listLocalSyncQueue({ page }), { timeout: 10_000 }).toEqual([]);
 }
 
 function taskTitleButtons(page: Page) {

@@ -1,15 +1,11 @@
-import 'fake-indexeddb/auto';
-
-import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readAppearance, writeAppearance } from '../appearance';
 import { readDeviceValue, writeDeviceValue } from '../deviceStore';
 
-afterEach(async () => {
+afterEach(() => {
   vi.unstubAllGlobals();
   localStorage.clear();
-  await deleteDB('psykl');
 });
 
 describe('device store', () => {

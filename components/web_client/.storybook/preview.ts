@@ -3,7 +3,6 @@ import { configure } from '@storybook/test';
 import { initialize, mswLoader } from 'msw-storybook-addon';
 
 import { setSyncClientForTest } from '../src/services/sync/sync-client';
-import { clearLocalDatabase } from '../src/test/local-database';
 import { handlers, resetStore } from '../src/test/msw-handlers';
 
 // Initialize MSW for the Storybook browser runtime. The service worker is
@@ -45,7 +44,6 @@ const preview: Preview = {
       // are deterministic, mirroring the Vitest `beforeEach(resetStore)` setup.
       resetStore();
       await setSyncClientForTest(undefined);
-      await clearLocalDatabase();
       return {};
     },
     mswLoader,
