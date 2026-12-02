@@ -3,7 +3,8 @@ import type { RxCollection } from 'rxdb';
 
 import type { List, Task } from '../../api/client';
 import { DEFAULT_LIST_ID } from '../default-list';
-import type { OfflineDatabase } from './database';
+import { type OfflineDatabase, openOfflineDatabase } from './database';
+import { remotes } from './remotes';
 import { type Remotes, type Replication, startReplication } from './replication';
 import { createSyncStateTracker, type SyncState } from './sync-state';
 
@@ -153,5 +154,22 @@ function createSyncClient({ open, remotes }: SyncClientOptions): SyncClient {
   };
 }
 
-export { createSyncClient };
+let shared: SyncClient | undefined;
+
+/** The device's Sync Client, opened on first use (only ever with Offline Mode on). */
+function getSyncClient(): SyncClient {
+  shared ??= createSyncClient({ open: openOfflineDatabase, remotes });
+  return shared;
+}
+
+/** Replaces the shared client in tests; the one it replaces is destroyed. */
+async function setSyncClientForTest(client: SyncClient | undefined): Promise<void> {
+  const previous = shared;
+  shared = client;
+  if (previous && previous !== client) {
+    await previous.destroy();
+  }
+}
+
+export { createSyncClient, getSyncClient, setSyncClientForTest };
 export type { EntityStore, ListStore, Snapshot, SyncClient };
