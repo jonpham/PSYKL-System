@@ -21,7 +21,7 @@ interface EntityRemote<T> {
   listAll(): Promise<T[]>;
   patch(id: string, changes: Partial<T> & { updated_at: string }, idempotencyKey: string): Promise<EntityApiResult<T>>;
   remove(doc: T, idempotencyKey: string): Promise<EntityApiResult<T>>;
-  restore(id: string, idempotencyKey: string): Promise<EntityApiResult<T>>;
+  restore(doc: T, idempotencyKey: string): Promise<EntityApiResult<T>>;
 }
 
 interface PushOptions<T> {
@@ -97,7 +97,7 @@ function createPushHandler<T extends SyncedRow>(remote: EntityRemote<T>, options
         ? withoutMeta(assumedMasterState)
         : await send(remote.create(wanted, key('create')));
       if (server.deleted_at !== null && wanted.deleted_at === null) {
-        server = await send(remote.restore(wanted.id, key('restore')));
+        server = await send(remote.restore(wanted, key('restore')));
       }
       const changed = options.patchFields.filter((field) => server[field] !== wanted[field]);
       if (changed.length > 0 && wanted.deleted_at === null) {

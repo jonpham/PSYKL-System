@@ -36,7 +36,7 @@ const remotes: Remotes = {
     },
     patch: (id, changes, key) => patchListRemote(id, changes, key),
     remove: (doc, key) => deleteListRemote(doc.id, { deleted_at: doc.deleted_at ?? doc.updated_at }, key),
-    restore: (id, key) => restoreListRemote(id, key),
+    restore: (doc, key) => restoreListRemote(doc.id, key, doc.updated_at),
   },
   tasks: {
     create: (doc, key) =>
@@ -45,7 +45,7 @@ const remotes: Remotes = {
     patch: (id, changes, key) => patchTaskRemote(id, changes, key),
     remove: (doc, key) =>
       deleteTaskRemote(doc.id, { deleted_at: doc.deleted_at ?? doc.updated_at, updated_at: doc.updated_at }, key),
-    restore: (id, key) => restoreTaskRemote(id, key),
+    restore: (doc, key) => restoreTaskRemote(doc.id, key, doc.updated_at),
   },
 };
 

@@ -21,7 +21,7 @@ function fakeServer<T extends { id: string; server_updated_at: string }>(rows: T
     listAll: () => Promise.resolve([...rows]),
     patch: vi.fn((id: string, changes: Partial<T>) => write({ ...find(id), ...changes })),
     remove: vi.fn((doc: T) => write({ ...find(doc.id), deleted_at: (doc as { deleted_at?: string }).deleted_at })),
-    restore: vi.fn((id: string) => write({ ...find(id), deleted_at: null })),
+    restore: vi.fn((doc: T) => write({ ...find(doc.id), deleted_at: null })),
     rows,
   };
 }
