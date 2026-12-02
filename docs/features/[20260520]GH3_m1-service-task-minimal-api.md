@@ -56,10 +56,12 @@ As a developer, I want to `POST /tasks` and `GET /tasks` against a locally-runni
 **Manual verification**
 
 Setup / Preconditions:
+
 - Node 24 LTS is active.
 - Dependencies are installed with `pnpm install`.
 
 Steps:
+
 1. Run `pnpm -r lint`.
 2. Run `pnpm -r format:check`.
 3. Run `pnpm --filter @psykl/service-task test:unit`.
@@ -106,9 +108,9 @@ Expectation: the service exposes validated, guarded, persisted Task CRUD seed en
 
 ## Change Log
 
-| Date | PR | Summary |
-| ---- | -- | ------- |
-| 2026-05-22 | [#12](https://github.com/jonpham/PSYKL-System/pull/12) | Added Drizzle schema, pglite client, migration, and integration tests. |
+| Date       | PR                                                     | Summary                                                                           |
+| ---------- | ------------------------------------------------------ | --------------------------------------------------------------------------------- |
+| 2026-05-22 | [#12](https://github.com/jonpham/PSYKL-System/pull/12) | Added Drizzle schema, pglite client, migration, and integration tests.            |
 | 2026-05-23 | [#14](https://github.com/jonpham/PSYKL-System/pull/14) | Added NestJS bootstrap, modules, Task controller/service, and service unit tests. |
-| 2026-05-25 | [#15](https://github.com/jonpham/PSYKL-System/pull/15) | Added global `UserIdGuard`, OpenAPI emission, and Component contract tests. |
-| 2026-05-25 | [#16](https://github.com/jonpham/PSYKL-System/pull/16) | Added ESLint and Prettier static analysis for the service and shared types. |
+| 2026-05-25 | [#15](https://github.com/jonpham/PSYKL-System/pull/15) | Added global `UserIdGuard`, OpenAPI emission, and Component contract tests.       |
+| 2026-05-25 | [#16](https://github.com/jonpham/PSYKL-System/pull/16) | Added ESLint and Prettier static analysis for the service and shared types.       |

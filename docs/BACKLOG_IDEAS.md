@@ -19,6 +19,7 @@ Format: each idea is its own subsection with a short rationale, rough cost, and 
 **Rough cost:** 1-3 days of focused work.
 
 **Triggers to promote:** any of —
+
 - Multiple service-task sessions in a row felt "settled" and need a learning side-quest.
 - A subsequent initiative would benefit from gRPC for service-to-service traffic, and a prior experiment would reduce risk.
 - The Architecture Evolution Roadmap in `docs/initiatives/m1-bootstrap/DESIGN.md` is being executed and the gRPC step is needed for real.
@@ -38,6 +39,7 @@ Format: each idea is its own subsection with a short rationale, rough cost, and 
 **Rough cost:** 0.5-1 day (Action approach); more for Image Updater (adds a cluster component + config).
 
 **Triggers to promote:** any of —
+
 - Homelab redeploys become frequent enough that the manual bump is a real chore.
 - A CI-driven release cadence is adopted where hands-off rollout is expected.
 - Multiple clusters/environments appear and hand-editing per-cluster values doesn't scale.

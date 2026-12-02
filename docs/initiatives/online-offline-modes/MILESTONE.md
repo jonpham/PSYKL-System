@@ -1,8 +1,8 @@
 # Milestone `online-offline-modes` — Online-only and Offline data paths in the PWA
 
-**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Specs 5-7 re-planned online-first by Decisions 17-19 (approved 2026-12-01); Spec 5 done ([feature doc](../../features/%5B20261201%5DGH144_online-by-default.md)); Spec 6 done ([feature doc](../../features/%5B20261201%5DGH144_online-hardening.md)); Spec 7 `offline-sync-rxdb` next
+**Status:** In progress — design APPROVED 2026-11-11; Spec 1 done ([feature doc](../../features/%5B20261111%5DGH144_data-mode-seam.md)); Spec 2 done ([feature doc](../../features/%5B20261113%5DGH144_server-positions-default-list.md)); Spec 3 done ([feature doc](../../features/%5B20261114%5DGH144_online-only-lists-tasks.md)); Spec 4 done ([feature doc](../../features/%5B20261117%5DGH144_online-only-surfaces.md)); Specs 5-7 re-planned online-first by Decisions 17-19 (approved 2026-12-01); Spec 5 done ([feature doc](../../features/%5B20261201%5DGH144_online-by-default.md)); Spec 6 done ([feature doc](../../features/%5B20261201%5DGH144_online-hardening.md)); Spec 7 done ([feature doc](../../features/%5B20261202%5DGH135_offline-sync-rxdb.md)); initiative close-out next
 **Design doc:** [`DESIGN.md`](DESIGN.md)
-**Effort:** M-L (seven Specs; one server Spec, six client; Spec 7 may propose a replication endpoint)
+**Effort:** M-L (seven Specs; one server Spec, six client; Spec 7 needed no replication endpoint)
 **Opened:** 2026-10-11
 **Issues:** [#144](https://github.com/jonpham/PSYKL-System/issues/144), [#135](https://github.com/jonpham/PSYKL-System/issues/135)
 
@@ -10,7 +10,7 @@
 >
 > - PWA = Progressive Web App.
 > - IDB = IndexedDB, the browser's local database.
-> - Offline Mode = the user setting choosing between the IDB + sync path (`true`) and the online-only path (`false`). Default on through Spec 4, off from Spec 5 (Decision 17).
+> - Offline Mode = the user setting choosing between the IDB + sync path (`true`, RxDB replication from Spec 7) and the online-only path (`false`). Default on through Spec 4, off from Spec 5 (Decision 17).
 
 ## Description
 

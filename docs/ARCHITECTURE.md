@@ -479,6 +479,8 @@ Source: `online-offline-modes` DESIGN.md Decisions 1, 3, 5 and 14; Spec 1 ([feat
 
 ### ADR-OOM-002: Stateless Service Client Shims Built per Offline Mode and Injected Through Context (narrows ADR-TE-003)
 
+> **Sync half superseded by ADR-OOM-006 (Spec 7):** the service clients are API-only now; the sync path reads and writes through the Sync Client.
+
 ADR-TE-003 made `offlineCapable` a constructor-time discriminated union, fixed for each entity's lifetime. That assumption ended with Offline Mode. Now:
 
 - `ServiceClientConfig` always carries both inner clients, and `offlineCapable: boolean` picks between them.
@@ -491,6 +493,8 @@ Exception (Spec 1 decision S1-1): the module-level sync snapshot stores in `useL
 Source: `online-offline-modes` DESIGN.md Decision 6; Spec 1 ([feature doc](features/%5B20261111%5DGH144_data-mode-seam.md)).
 
 ### ADR-OOM-005: Device-Local Values Fall Back to `localStorage`
+
+> **Superseded by ADR-OOM-006 (Spec 7):** device-local values live in `localStorage` on both paths; the IndexedDB `sync_meta` store is gone.
 
 Every device-local value goes through `preferences/deviceStore.ts`: appearance, contrast, "show completed" per list, and the open list. `readDeviceValue` and `writeDeviceValue` try IndexedDB's `sync_meta` first, and use `localStorage` under `psykl:{key}`, as JSON, only when IndexedDB cannot be opened. Neither call rejects. Three choices shape it:
 
@@ -509,6 +513,20 @@ With Offline Mode off, `useListsApiClient` and `useTasksApiClient` read the serv
 - **Switching off flushes first.** `SettingsProvider` runs `flushSyncQueue()` before changing the mode: `replay({ ignoreBackoff: true })`, raced against 5 seconds, never rejecting. `ignoreBackoff` makes every queued write due, since one that failed recently would otherwise sit out its retry delay. Whatever isn't sent stays queued until Offline Mode is on again (Decision 11, S3-5). The flush lives in `services/`, so Settings never imports `sync/`.
 
 Source: `online-offline-modes` DESIGN.md Decisions 2, 3, 6, 11; Spec 3 ([feature doc](features/%5B20261114%5DGH144_online-only-lists-tasks.md)).
+
+### ADR-OOM-006: Offline Mode on RxDB Replication Behind a Sync Client
+
+Offline Mode's hand-rolled store, queue, replay, failed operations and change notifications are replaced by RxDB on its Dexie storage engine, synced with RxDB replication (Decisions 9, 19). Five choices shape it:
+
+- **One module boundary.** Everything RxDB lives in `src/services/sync/`; `sync-client.ts` exposes per-entity `subscribe`, `getSnapshot` and `save`, plus `syncState`, `flush` and `close`. No RxDB or RxJS type reaches a hook or component, and ESLint enforces it (Decision 14, S7-8).
+- **No server change.** Pull reads today's full lists, deleted lists and `include_deleted` tasks and keeps rows past a `(server_updated_at, id)` checkpoint. Push maps a document change to POST, PATCH, DELETE or restore with a UUID v7 idempotency key per change. The server's row is the conflict answer (S7-5, S7-7, S7-10).
+- **Leader tab only, no Background Sync.** Replication runs in one open tab and stops when Offline Mode turns off, after a 5-second flush (S7-4, S7-13).
+- **Fresh start.** The store is `psykl-offline`; opening it deletes the old `psykl` database. Device preferences moved to `localStorage`, superseding the IndexedDB half of ADR-OOM-005 (S7-3, S7-6).
+- **Service clients are API-only.** The sync path no longer goes through them, which retires the sync half of ADR-OOM-002 and its exception (S7-14).
+
+Positions and the default list for offline creates live in the Sync Client, not hooks (Decision 7). RxDB loads on demand, so the API path's bundle does not carry it.
+
+Source: `online-offline-modes` DESIGN.md Decisions 7, 9, 14, 19; Spec 7 ([feature doc](features/%5B20261202%5DGH135_offline-sync-rxdb.md)).
 
 ### ADR-OOM-003: The Server Assigns List Positions and Keeps an Undeletable Default List
 
