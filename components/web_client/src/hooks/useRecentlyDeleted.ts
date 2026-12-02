@@ -6,6 +6,10 @@ import { useUserSettings } from './useUserSettings';
 interface UseRecentlyDeletedResult {
   items: DeletedItem[];
   restore(item: DeletedItem): Promise<void>;
+  /** Ids whose restore is with the server; a repeat restore of one sends nothing. */
+  restoring: ReadonlySet<string>;
+  /** Nothing to show because the server could not be read (API path only). */
+  unreachable: boolean;
 }
 
 /**

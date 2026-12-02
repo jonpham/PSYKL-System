@@ -115,6 +115,14 @@ test.describe('with Offline Mode off, in a browser without IndexedDB', () => {
     });
   });
 
+  test('a user in a browser without IndexedDB is told Offline Mode is not available there', async ({ page }) => {
+    await page.goto('/settings');
+
+    await expect(page.getByText('Not available in this browser.')).toBeVisible();
+    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toBeDisabled();
+    await expect(page.getByRole('switch', { name: 'Offline Mode' })).toHaveAttribute('aria-checked', 'false');
+  });
+
   test('a user picks Dark and opens a list, and both are kept after reloading', async ({ page }) => {
     await page.goto('/settings');
     await page.getByRole('radio', { name: 'Dark' }).click();
