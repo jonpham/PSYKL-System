@@ -8,13 +8,13 @@ interface ServiceClients {
   tasks: TaskServiceClient;
 }
 
-function createServiceClients(offlineMode: boolean): ServiceClients {
-  return { lists: createListServiceClient(offlineMode), tasks: createTaskServiceClient(offlineMode) };
+function createServiceClients(): ServiceClients {
+  return { lists: createListServiceClient(), tasks: createTaskServiceClient() };
 }
 
 /** Trees without a `SettingsProvider` (unit tests, stories) get the sync
  * path, matching `UserSettingsContext`'s default (DESIGN.md Decisions 3, 6). */
-const ServiceClientsContext = createContext<ServiceClients>(createServiceClients(true));
+const ServiceClientsContext = createContext<ServiceClients>(createServiceClients());
 
 function useServiceClients(): ServiceClients {
   return useContext(ServiceClientsContext);
