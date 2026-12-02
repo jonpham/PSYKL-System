@@ -1,4 +1,4 @@
-import { useSyncRecords } from '../../hooks/useSyncRecords';
+import { useSyncState } from '../../hooks/useSyncState';
 import { SyncView } from '../SyncView';
 
 interface SyncDestinationProps {
@@ -6,21 +6,11 @@ interface SyncDestinationProps {
 }
 
 /**
- * The Sync destination with its records. Mounted for as long as Offline Mode
- * is on, like Recently Deleted, so the records are already loaded when the
- * user opens it; never mounted with Offline Mode off (Premise 3).
+ * The Sync destination with its state. Mounted for as long as Offline Mode
+ * is on, like Recently Deleted, so the state is already known when the user
+ * opens it; never mounted with Offline Mode off (Premise 3).
  */
 export function SyncDestination({ open }: SyncDestinationProps) {
-  const syncRecords = useSyncRecords();
-  if (!open) {
-    return null;
-  }
-  return (
-    <SyncView
-      failed={syncRecords.failed}
-      onDismissReplacedEdit={syncRecords.dismissReplacedEdit}
-      queued={syncRecords.queued}
-      replacedEdits={syncRecords.replacedEdits}
-    />
-  );
+  const state = useSyncState();
+  return open ? <SyncView state={state} /> : null;
 }

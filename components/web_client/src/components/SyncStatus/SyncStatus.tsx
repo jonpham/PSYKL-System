@@ -1,18 +1,17 @@
 import './sync-status.css';
 
+import type { SyncState } from '../../hooks/useSyncState';
 import { DestinationGlyph } from '../AppShell/Glyphs';
 
 interface SyncStatusProps {
   active: boolean;
-  failedCount: number;
   onOpen: () => void;
-  queuedCount: number;
+  state: SyncState;
 }
 
-// The control only; the panel describing what is queued or failed is the Sync
-// destination, which Spec 5 builds.
-export function SyncStatus({ active, failedCount, onOpen, queuedCount }: SyncStatusProps) {
-  const needsAttention = failedCount + queuedCount > 0;
+/** The header's sync control; the Sync destination says what the state means. */
+export function SyncStatus({ active, onOpen, state }: SyncStatusProps) {
+  const needsAttention = state !== 'synced';
 
   return (
     <div className="psykl-sync-status">
