@@ -4,8 +4,8 @@ import { http, HttpResponse } from 'msw';
 
 import type { Task } from '../../../api/client';
 import App from '../../../App';
-import { listSyncQueue } from '../../../db/idb';
 import { listHandlers } from '../../../test/msw-handlers.lists';
+import { clearSentWrites, recordWrites, sentFor } from '../../../test/sent-writes';
 import { TaskList } from '../TaskList';
 
 const meta: Meta<typeof TaskList> = {
@@ -41,8 +41,8 @@ const open = task('01940000-0000-7000-8000-0000000000c2', 'bread reopening', '01
 
 /**
  * The completion action is a toggle: a pooled task that is already complete is
- * patched back to open rather than skipped. The PATCH handler answers 500 so the
- * enqueued op stays put and its body can be read.
+ * patched back to open rather than skipped. The PATCH handler records what was
+ * sent and answers 500, so the server never takes it.
  *
  * Toggle semantics enforced by:
  * components/web_client/src/components/TaskList/useTaskSelection.ts
@@ -53,13 +53,14 @@ export const BatchToggleReopensCompletedTasks: Story = {
       handlers: [
         http.get('*/tasks', () => HttpResponse.json([done, open])),
         ...listHandlers,
-        http.patch('*/tasks/:id', () => new HttpResponse(null, { status: 500 })),
+        recordWrites('patch', '*/tasks/:id'),
       ],
     },
   },
   render: () => <App />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    clearSentWrites();
     // Arrange — completed rows are shown by default, so the finished task is
     // already on screen and poolable
     await canvas.findByRole('button', { name: `Edit ${open.title}` });
@@ -72,10 +73,7 @@ export const BatchToggleReopensCompletedTasks: Story = {
 
     // Assert — the write reopens the task rather than re-completing it
     await waitFor(async () => {
-      const queued = (await listSyncQueue()).filter((entry) => entry.entity_id === done.id);
-      await expect(queued).toHaveLength(1);
-      await expect(queued[0]?.op).toBe('patch');
-      await expect((queued[0]?.body as { completed_at?: string | null }).completed_at).toBeNull();
+      await expect(sentFor(done.id)[0]?.body).toMatchObject({ completed_at: null });
     });
   },
 };
