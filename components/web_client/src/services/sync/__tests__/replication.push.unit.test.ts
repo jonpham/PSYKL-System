@@ -8,7 +8,8 @@ import { task } from './fixtures';
 function remote(overrides: Partial<EntityRemote<Task>> = {}) {
   const answer = (doc: Task) => Promise.resolve({ data: doc, status: 200 });
   return {
-    create: vi.fn((doc: Task) => answer(doc)),
+    // The server creates with the title, list and time only (TaskInput).
+    create: vi.fn((doc: Task) => answer({ ...doc, completed_at: null, deleted_at: null })),
     listAll: vi.fn(() => Promise.resolve([] as Task[])),
     patch: vi.fn((id: string, changes: Partial<Task>) => answer(task({ id, ...changes }))),
     remove: vi.fn((doc: Task) => answer(doc)),
@@ -63,7 +64,10 @@ describe('createPushHandler (Unit)', () => {
     await push([{ assumedMasterState: gone, newDocumentState: back }]);
 
     // Then
-    expect(api.remove).toHaveBeenCalledWith(task(gone), 'task-1:2026-12-01T10:00:00.000Z:delete');
+    expect(api.remove).toHaveBeenCalledWith(
+      task({ deleted_at: gone.deleted_at, updated_at: gone.updated_at }),
+      'task-1:2026-12-01T10:00:00.000Z:delete',
+    );
     expect(api.restore).toHaveBeenCalledWith('task-1', 'task-1:2026-12-01T11:00:00.000Z:restore');
     expect(api.patch).not.toHaveBeenCalled();
   });
