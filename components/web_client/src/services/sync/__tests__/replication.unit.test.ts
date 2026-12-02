@@ -3,10 +3,11 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { List, Task } from '../../../api/client';
+import { fakeServer } from '../../../test/sync-client';
 import { type OfflineDatabase, openOfflineDatabase } from '../database';
 import { type Replication, startReplication } from '../replication';
 import { createSyncStateTracker } from '../sync-state';
-import { fakeServer, list, task } from './fixtures';
+import { list, task } from './fixtures';
 
 let database: OfflineDatabase | undefined;
 let replication: Replication | undefined;
