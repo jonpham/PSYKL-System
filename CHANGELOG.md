@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## [0.6.0] - 2026-12-02
+
+Closes the `online-offline-modes` initiative ([retrospective](docs/retrospectives/2026-12-02-online-offline-modes.md)). Offline Mode is off by default; with it on, the app runs on RxDB replication.
+
 - **Offline Mode rebuilt on RxDB** ([#135](https://github.com/jonpham/PSYKL-System/issues/135); [PR #170](https://github.com/jonpham/PSYKL-System/pull/170) to [PR #176](https://github.com/jonpham/PSYKL-System/pull/176); Spec integration [PR #169](https://github.com/jonpham/PSYKL-System/pull/169); [feature doc](docs/features/%5B20261202%5DGH135_offline-sync-rxdb.md)). Completes `online-offline-modes` Spec 7, a skeleton.
   - **With Offline Mode on**, lists, tasks and Recently Deleted work offline through RxDB replication and reach the server when it is back. A change in one tab shows in another.
   - **Sync** says one line: "All changes synced.", "Changes waiting to sync." or "Can't reach PSYKL." The Waiting and Failed lists, the replaced-edit notice, the pending-sync dots and the 100-change limit are gone.
