@@ -85,7 +85,7 @@ Convention applies to every `components/*` and every `packages/*`. One CI glob c
 | Unit            | Child `__tests__/` directory under the source boundary or UI Component directory.                                                                                                  | `*.unit.test.{ts,tsx}`                                                       | `pnpm -r test:unit`                                         |
 | Integration     | Per-component `tests/integration/` (skipped for packages with no service-level concerns)                                                                                           | `*.integration.test.ts`                                                      | `pnpm -r test:integration`                                  |
 | Component       | Child `__tests__/` directory under the source boundary or UI Component directory. UI apps use **Storybook 8 + `@storybook/test-runner` + play functions + `msw-storybook-addon`**. | `*.contract.test.ts` (services); `*.stories.tsx` w/ play functions (UI apps) | `pnpm -r test:component`                                    |
-| E2E             | Repo-root `e2e/` (Apple-native may use per-component `e2e/` in M3)                                                                                                                 | `*.e2e.spec.ts`                                                              | `pnpm test:e2e`                                             |
+| E2E             | Repo-root `e2e/`: one folder per app destination, root for app-shell behaviour (see below; Apple-native may use per-component `e2e/` in M3)                                        | `*.e2e.spec.ts`                                                              | `pnpm test:e2e`                                             |
 
 Example layout (one tree covers both system components):
 
@@ -117,8 +117,11 @@ components/web_client/src/components/TaskList/
     TaskRow.tsx
     index.ts
 
-e2e/task_list.e2e.spec.ts                  ← E2E
+e2e/navigation.e2e.spec.ts                 ← E2E, app shell (main, Root, App, router)
+e2e/todos/task_list.e2e.spec.ts            ← E2E, one folder per destination
 ```
+
+**E2E folders follow the app's destinations.** The root of `e2e/` holds only behaviour owned by `main.tsx`, `Root.tsx`, `App.tsx` and the router: the shell, navigation, app identity, `/exp`. Each destination gets a folder: `todos/` (the list), `todo-lists/`, `recently-deleted/`, `settings/`. Local-database ↔ service sync behaviour, and its Offline-Mode-off counterpart, lives in `sync/`. Shared helpers stay in `e2e/helpers/` and are imported as `@e2e/helpers/*`, never by relative path.
 
 #### Test Structure Convention
 
@@ -222,7 +225,7 @@ Code style lives in [`docs/STYLE.md`](docs/STYLE.md). Keep durable style rules t
 
 ### Naming
 
-- **No milestone tokens in codebase filenames or identifiers.** Milestone/initiative labels (`m1`, `m2`, `M3`, …) belong only in planning artifacts under `docs/*` (design docs, spec docs, feature docs, retrospectives) and in doc filenames. Source files, test files (including E2E specs), fixtures, and code identifiers must be named for the behavior or surface they cover, not the milestone that introduced them — behavior outlives the milestone, and a file named `m1-task-crud.e2e.spec.ts` reads as stale the moment M2 changes it. Example: `e2e/task_list.e2e.spec.ts`, not `e2e/m1-task-crud.e2e.spec.ts`.
+- **No milestone tokens in codebase filenames or identifiers.** Milestone/initiative labels (`m1`, `m2`, `M3`, …) belong only in planning artifacts under `docs/*` (design docs, spec docs, feature docs, retrospectives) and in doc filenames. Source files, test files (including E2E specs), fixtures, and code identifiers must be named for the behavior or surface they cover, not the milestone that introduced them — behavior outlives the milestone, and a file named `m1-task-crud.e2e.spec.ts` reads as stale the moment M2 changes it. Example: `e2e/todos/task_list.e2e.spec.ts`, not `e2e/m1-task-crud.e2e.spec.ts`.
 
 ### Git Conventions
 

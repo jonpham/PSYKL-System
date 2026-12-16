@@ -1,9 +1,8 @@
+import { listDeviceKeys } from '@e2e/helpers/device-storage';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { expectServerTaskVisible } from '@e2e/helpers/multi-device';
+import { createTask } from '@e2e/helpers/selection';
 import type { Page } from '@playwright/test';
-
-import { listDeviceKeys } from './helpers/device-storage';
-import { expect, test } from './helpers/isolated-test';
-import { expectServerTaskVisible } from './helpers/multi-device';
-import { createTask } from './helpers/selection';
 
 test.describe('settings', () => {
   test.use({ viewport: { height: 844, width: 390 } });

@@ -1,6 +1,5 @@
+import { expect, test } from '@e2e/helpers/isolated-test';
 import type { Page } from '@playwright/test';
-
-import { expect, test } from './helpers/isolated-test';
 
 test.describe('Task list', () => {
   test.use({ viewport: { height: 844, width: 390 } });

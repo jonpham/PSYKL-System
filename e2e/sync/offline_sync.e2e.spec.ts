@@ -1,5 +1,5 @@
-import { expect, test } from './helpers/isolated-test';
-import { createList, createTask, openList } from './helpers/selection';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { createList, createTask, openList } from '@e2e/helpers/selection';
 
 test.describe('offline sync', () => {
   test.use({ viewport: { height: 844, width: 390 } });

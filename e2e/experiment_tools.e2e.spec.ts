@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/isolated-test';
+import { expect, test } from '@e2e/helpers/isolated-test';
 
 test.describe('experiment tools', () => {
   test.use({ viewport: { height: 844, width: 390 } });

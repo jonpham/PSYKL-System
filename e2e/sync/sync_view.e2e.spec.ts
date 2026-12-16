@@ -1,5 +1,5 @@
-import { expect, test } from './helpers/isolated-test';
-import { openDevice, setOffline, triggerQueuedReplay } from './helpers/multi-device';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { openDevice, setOffline, triggerQueuedReplay } from '@e2e/helpers/multi-device';
 
 test.describe('sync view', () => {
   // Sync exists only on the sync path, so every journey here starts with Offline Mode on.

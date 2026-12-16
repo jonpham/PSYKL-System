@@ -1,5 +1,5 @@
-import { expect, test } from './helpers/isolated-test';
-import { createTask, enterSelectionMode, select } from './helpers/selection';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { createTask, enterSelectionMode, select } from '@e2e/helpers/selection';
 
 test.describe('batch completion', () => {
   test.use({ viewport: { height: 844, width: 390 } });
