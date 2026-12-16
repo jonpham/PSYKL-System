@@ -12,30 +12,24 @@ test.describe('experiment tools', () => {
     await expect(page.getByLabel('Experiment controls')).toHaveCount(0);
   });
 
-  test('a developer finds no experiments while the registry is empty', async ({ page }) => {
-    await page.goto('/exp');
-    await expect(page.getByText('No experiments are registered right now.')).toBeVisible();
-
-    // A retired experiment's URL says so rather than erroring.
+  test('a developer who opens a retired experiment is told none is registered there', async ({ page }) => {
     await page.goto('/exp/apple-reminders-ux');
     await expect(page.getByRole('code')).toHaveText('/exp/apple-reminders-ux');
-    await expect(page.getByText('No experiments are registered right now.')).toBeVisible();
+    await expect(page.getByRole('button', { name: /Sample Experiment/ })).toBeVisible();
 
     // Reaching any /exp path still arms the tools, so a developer who lands on
     // a dead experiment URL is never stranded there.
     await page.getByRole('button', { name: 'Expand experiment controls' }).click();
     await page.getByRole('button', { name: /switch experience/i }).click();
     const picker = page.getByRole('dialog', { name: 'Switch experience' });
-    // Production is a synthetic row, so it is the only choice offered when the
-    // registry is empty.
-    await expect(picker.getByRole('listitem')).toHaveCount(1);
+    // Production is a synthetic row; the sample experiment is always registered.
+    await expect(picker.getByRole('listitem')).toHaveCount(2);
 
     await picker.getByRole('button', { name: /Production/ }).click();
     await expect(page).toHaveURL(/\/$/);
   });
 
-  // Mounting any `/exp` surface arms the tools, the index included, so the two
-  // checks below need no registered experiment to run.
+  // Mounting any `/exp` surface arms the tools, the index included.
   test('a developer puts the experiment tools away for good', async ({ page }) => {
     await page.goto('/exp');
     await page.getByRole('button', { name: 'Expand experiment controls' }).click();
@@ -62,13 +56,8 @@ test.describe('experiment tools', () => {
     await expect(page).toHaveURL(/\/exp$/);
   });
 
-  /**
-   * Skipped while no experiment is registered: both checks below need a live
-   * `/exp/{slug}` — one switches into a named prototype and back, the other
-   * reads a registered experiment's row in the Settings list. Re-activate them,
-   * substituting the new slug and title, with the next experiment.
-   */
-  test.describe.skip('once an experiment is registered again', () => {
+  // The sample experiment is permanent, so these always have one to open.
+  test.describe('with the sample experiment', () => {
     test('a developer switches from a prototype to production and back without leaving the page', async ({ page }) => {
       await page.goto('/exp/sample-experiment');
       await page.getByRole('button', { name: 'Expand experiment controls' }).click();
