@@ -5,8 +5,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import App from '../App';
-import { stopFakeSync } from '../test/sync-client';
+import { stopFakeSync } from '../../../test/sync-client';
+import { TasksView } from '../TasksView';
 
 afterEach(async () => {
   await stopFakeSync();
@@ -17,10 +17,10 @@ async function enterSelectionMode(): Promise<void> {
   await userEvent.click(await screen.findByRole('menuitem', { name: 'Select Items' }));
 }
 
-describe('App header in selection mode (Unit)', () => {
+describe('TasksView header in selection mode (Unit)', () => {
   it('hands the header over to leaving selection mode', async () => {
     // Arrange
-    render(<App />);
+    render(<TasksView />);
     expect(await screen.findByRole('button', { name: 'Sync clear' })).toBeInTheDocument();
 
     // Act
@@ -34,7 +34,7 @@ describe('App header in selection mode (Unit)', () => {
 
   it('opens the list name for renaming only while selecting', async () => {
     // Arrange
-    render(<App />);
+    render(<TasksView />);
     expect(await screen.findByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Rename Tasks' })).not.toBeInTheDocument();
 
@@ -57,7 +57,7 @@ describe('App header in selection mode (Unit)', () => {
 
   it('restores the ordinary header on the way out', async () => {
     // Arrange
-    render(<App />);
+    render(<TasksView />);
     await enterSelectionMode();
 
     // Act

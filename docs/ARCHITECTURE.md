@@ -500,7 +500,7 @@ Every device-local value goes through `preferences/deviceStore.ts`: appearance, 
 
 - **The fallback covers every value the API path reads,** not only appearance and contrast. Without "show completed" and the open list, Offline Mode off would still need IndexedDB (Decision 13, S4-5).
 - **IndexedDB first, per call, with no migration.** A value written to the fallback is read back only while IndexedDB stays unavailable. Copying between the stores would mean deciding which copy wins, for a case that only arises in a browser that cannot hold the sync path anyway (S4-6).
-- **Sync-only state stays in IndexedDB.** The sync queue, failed operations and stale-write records belong to the sync path, which the app never uses with Offline Mode off. The components that read them, `HeaderSyncStatus` and `SyncDestination`, mount only with Offline Mode on (Premise 3, S4-3).
+- **Sync-only state stays in IndexedDB.** The sync queue, failed operations and stale-write records belong to the sync path, which the app never uses with Offline Mode off. The components that read them, `HeaderSyncStatus` and the Sync view (`views/SyncView`), mount only with Offline Mode on (Premise 3, S4-3).
 
 Source: `online-offline-modes` DESIGN.md Decision 13, Premise 3; Spec 4 ([feature doc](features/%5B20261117%5DGH144_online-only-surfaces.md)).
 

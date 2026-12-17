@@ -1,50 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
 import { AppShell } from './components/AppShell';
-import { DoneSelectingButton } from './components/AppShell/DoneSelectingButton';
-import { ViewHeader } from './components/AppShell/ViewHeader';
-import { DeleteListDialog } from './components/DeleteListDialog';
-import { HeaderStatus } from './components/HeaderStatus';
-import { ListMenu } from './components/ListMenu';
-import { TaskList } from './components/TaskList';
 import { setActiveListId, useActiveListId } from './hooks/useActiveList';
-import { useCompletedVisibility } from './hooks/useCompletedVisibility';
-import { type Destination, useDestination } from './hooks/useDestination';
-import { useListDeletion } from './hooks/useListDeletion';
+import { useDestination } from './hooks/useDestination';
 import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
 import { ListsView } from './views/ListsView';
 import { RecentlyDeletedView } from './views/RecentlyDeletedView';
 import { SettingsView } from './views/SettingsView';
 import { SyncView } from './views/SyncView';
+import { TasksView } from './views/TasksView';
 
 /**
- * App responsible for navigation, sidebar options & app header intwined with navigation.
+ * Navigation: which destination is showing, inside the shell and its sidebar.
+ * Each view owns its own state and draws its own header.
  */
 export default function App() {
-  /* App Settings */
   const { offlineMode } = useUserSettings();
-  /* App Navigation & Current State? */
   const { destination, goTo } = useDestination();
   const activeListId = useActiveListId();
   const { lists } = useLists();
-  /* Todo Lists Should be moved under a TasksView umbrella of components not at top-level*/
-  const { canDeleteList, renameList } = useLists();
-  const { activeListItemCount, deleteActiveList } = useListDeletion();
-  const { setShowCompleted, showCompleted } = useCompletedVisibility();
-  const [completedCount, setCompletedCount] = useState(0);
-  const [selecting, setSelecting] = useState(false);
-  const [deletingList, setDeletingList] = useState(false);
-
-  // TODO: This exists only list behaviors should be moved under a Unique Lists View
-  // Selection mode belongs to one list; walking away from the list leaves it.
-  // The delete question belongs to one list too, and is retired the same way.
-  useEffect(() => {
-    if (destination !== 'list') {
-      setSelecting(false);
-      setDeletingList(false);
-    }
-  }, [destination]);
 
   // Sync is the sync path's destination. With Offline Mode off there is
   // nothing waiting on this device to show, so a link to it opens the list,
@@ -67,88 +42,27 @@ export default function App() {
     }
   }, [activeListId, lists]);
 
-  const activeList = lists.find((list) => list.id === activeListId) ?? lists[0] ?? null;
-  const activeListTitle = activeList?.title ?? 'Tasks';
+  return <AppShell showSync={offlineMode}>{renderView()}</AppShell>;
 
-  // Headers App still draws; a destination drops out as its view takes over its own.
-  const appHeaderTitles: Partial<Record<Destination, string>> = {
-    list: activeListTitle,
-  };
-  const title = appHeaderTitles[destination];
-
-  // Selection mode owns the header: the way out is the only control there, so
-  // the sync affordance steps aside until the user leaves the mode.
-  let headerAction: React.ReactNode;
-  if (destination === 'list' && selecting) {
-    headerAction = <DoneSelectingButton onClick={() => setSelecting(false)} />;
-  } else {
-    if (destination === 'list') {
-      headerAction = (
-        <>
-          <HeaderStatus />
-          {destination === 'list' ? (
-            <ListMenu
-              canDelete={activeList !== null && canDeleteList(activeList.id)}
-              completedCount={completedCount}
-              onRequestDeleteList={() => setDeletingList(true)}
-              onSelectItems={() => setSelecting(true)}
-              onToggleCompleted={setShowCompleted}
-              showCompleted={showCompleted}
-            />
-          ) : null}
-        </>
-      );
+  function renderView() {
+    switch (destination) {
+      case 'list':
+        return <TasksView />;
+      case 'lists':
+        return (
+          <ListsView
+            onSelectList={(listId) => {
+              void setActiveListId(listId);
+              goTo('list');
+            }}
+          />
+        );
+      case 'recently-deleted':
+        return <RecentlyDeletedView />;
+      case 'settings':
+        return <SettingsView />;
+      case 'sync':
+        return offlineMode ? <SyncView /> : null;
     }
   }
-
-  return (
-    <AppShell showSync={offlineMode}>
-      {title !== undefined ? (
-        <ViewHeader
-          destination={destination}
-          onRenameTitle={
-            destination === 'list' && selecting && activeList
-              ? (next) => void renameList(activeList.id, next)
-              : undefined
-          }
-          title={title}
-        >
-          {headerAction}
-        </ViewHeader>
-      ) : null}
-      {destination === 'recently-deleted' ? <RecentlyDeletedView /> : null}
-      {destination === 'settings' ? <SettingsView /> : null}
-      {offlineMode && destination === 'sync' ? <SyncView /> : null}
-      {destination === 'lists' ? (
-        <ListsView
-          onSelectList={(listId) => {
-            void setActiveListId(listId);
-            goTo('list');
-          }}
-        />
-      ) : null}
-      {destination === 'list' ? (
-        <section data-testid="task-ui-slot">
-          {' '}
-          {/* TODO why is this section 'task-ui-slot' necessary? */}
-          <TaskList
-            onCompletedCountChange={setCompletedCount}
-            onExitSelection={() => setSelecting(false)}
-            selecting={selecting}
-          />
-        </section>
-      ) : null}
-      {deletingList && activeList ? (
-        <DeleteListDialog
-          itemCount={activeListItemCount}
-          listTitle={activeList.title}
-          onCancel={() => setDeletingList(false)}
-          onDelete={(mode) => {
-            setDeletingList(false);
-            void deleteActiveList(mode);
-          }}
-        />
-      ) : null}
-    </AppShell>
-  );
 }
