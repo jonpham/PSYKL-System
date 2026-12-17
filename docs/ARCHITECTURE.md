@@ -469,7 +469,7 @@ Landed as part of `todo-experience` Spec 2 DevTask 11 (narrow-scope re-open per 
 
 `useLists()` and `useTasks()` each choose between a sync implementation (`use{Entity}SyncClient`, in `*.sync.ts`) and an online-only implementation (`use{Entity}ApiClient`, in `*.api.ts`), based on the Offline Mode user setting. Both return the same `Use{Entity}Result`, so no component knows which path it is on.
 
-The two branches call different hooks. That is safe only because `SettingsProvider` keys its children on the mode: changing Offline Mode unmounts and remounts the tree, so a hook never changes identity within a mounted component.
+The two branches call different hooks. That is safe only because `AppProvider` keys its children on the mode: changing Offline Mode unmounts and remounts the tree, so a hook never changes identity within a mounted component.
 
 Offline Mode is stored in `localStorage` as `psykl:offline-mode`. It defaults to on, and only the exact string `false` turns it off.
 
@@ -486,7 +486,7 @@ ADR-TE-003 made `offlineCapable` a constructor-time discriminated union, fixed f
 - `ServiceClientConfig` always carries both inner clients, and `offlineCapable: boolean` picks between them.
 - The inner `{entity}ApiClient` and `{entity}SyncClient` are the module singletons, and they hold all the state.
 - `create{Entity}ServiceClient(offlineCapable)` builds a stateless shim over them, so rebuilding a shim is free.
-- `SettingsProvider` builds one shim per entity for the current mode and provides them through `ServiceClientsContext`. Hooks read them with `useServiceClients()`. The context default is the sync path, for trees with no provider, such as unit tests and stories.
+- `AppProvider` builds one shim per entity for the current mode and provides them through `ServiceClientsContext`. Hooks read them with `useServiceClients()`. The context default is the sync path, for trees with no provider, such as unit tests and stories.
 
 Exception (Spec 1 decision S1-1): the module-level sync snapshot stores in `useLists.sync.ts` and `useTasks.sync.ts` run outside React, so each builds its own private `create{Entity}ServiceClient(true)`. They are sync-path only, so they cannot reach the API path by mistake. Spec 5 retires them, when RxDB on a Dexie storage engine replaces the hand-rolled store.
 
@@ -508,9 +508,9 @@ Source: `online-offline-modes` DESIGN.md Decision 13, Premise 3; Spec 4 ([featur
 
 With Offline Mode off, `useListsApiClient` and `useTasksApiClient` read the server through `@tanstack/react-query` (Decision 2) and write through the direct (`offlineCapable: false`) Service Client shims (ADR-OOM-002). Three choices shape it:
 
-- **One `QueryClient` per Offline Mode off session.** `SettingsProvider` creates it inside its keyed subtree, so the remount on a mode change (ADR-OOM-001) drops it, and turning the mode off again always starts from the server (S3-1).
+- **One `QueryClient` per Offline Mode off session.** `AppProvider` creates it inside its keyed subtree, so the remount on a mode change (ADR-OOM-001) drops it, and turning the mode off again always starts from the server (S3-1).
 - **No optimistic writes.** Each write waits for the server, then puts the server's answer in the cache with `setQueryData`. A change the server refused never appears. The API path exists to show what the server holds, so a change the user sees has been saved. The cost is one round trip before each change shows (S3-2).
-- **Switching off flushes first.** `SettingsProvider` runs `flushSyncQueue()` before changing the mode: `replay({ ignoreBackoff: true })`, raced against 5 seconds, never rejecting. `ignoreBackoff` makes every queued write due, since one that failed recently would otherwise sit out its retry delay. Whatever isn't sent stays queued until Offline Mode is on again (Decision 11, S3-5). The flush lives in `services/`, so Settings never imports `sync/`.
+- **Switching off flushes first.** `AppProvider` runs `flushSyncQueue()` before changing the mode: `replay({ ignoreBackoff: true })`, raced against 5 seconds, never rejecting. `ignoreBackoff` makes every queued write due, since one that failed recently would otherwise sit out its retry delay. Whatever isn't sent stays queued until Offline Mode is on again (Decision 11, S3-5). The flush lives in `services/`, so Settings never imports `sync/`.
 
 Source: `online-offline-modes` DESIGN.md Decisions 2, 3, 6, 11; Spec 3 ([feature doc](features/%5B20261114%5DGH144_online-only-lists-tasks.md)).
 

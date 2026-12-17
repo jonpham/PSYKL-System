@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 
 import { UserSettingsContext } from '../../../hooks/useUserSettings';
-import { SettingsProvider } from '../../SettingsProvider';
+import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const meta: Meta<typeof SettingsView> = {
@@ -78,9 +78,9 @@ export const OfflineModeAvailable: Story = {
     (StoryComponent) => {
       localStorage.removeItem('psykl:offline-mode');
       return (
-        <SettingsProvider>
+        <AppProvider>
           <StoryComponent />
-        </SettingsProvider>
+        </AppProvider>
       );
     },
   ],

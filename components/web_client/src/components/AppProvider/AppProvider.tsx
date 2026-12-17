@@ -8,7 +8,8 @@ import { flushSyncQueue } from '../../services/flush-sync-queue';
 import { createApiQueryClient } from './apiQueryClient';
 
 /**
- * Supplies user settings and owns the data-path switch. Children are keyed on
+ * Supplies device settings, the Service Clients, and the query cache, and owns
+ * the data-path switch. Children are keyed on
  * Offline Mode, so changing it unmounts and remounts the whole tree: every
  * `use{Entity}()` hook then starts fresh on the new path, which is what makes
  * the seam's branch between two different client hooks safe
@@ -16,7 +17,7 @@ import { createApiQueryClient } from './apiQueryClient';
  * Service Client shims (Decision 6). With Offline Mode off it also owns the
  * TanStack Query cache the API path reads (Decision 2).
  */
-export function SettingsProvider({ children }: { children: ReactNode }) {
+export function AppProvider({ children }: { children: ReactNode }) {
   const [offlineMode, setOfflineModeState] = useState(readOfflineMode);
 
   const [sendingChanges, setSendingChanges] = useState(false);

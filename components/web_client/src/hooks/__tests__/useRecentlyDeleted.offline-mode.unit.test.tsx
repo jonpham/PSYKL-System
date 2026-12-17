@@ -5,13 +5,13 @@ import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { SettingsProvider } from '../../components/SettingsProvider';
+import { AppProvider } from '../../components/AppProvider';
 import { writeOfflineMode } from '../../preferences/offlineMode';
 import { server } from '../../test/setup';
 import { useRecentlyDeleted } from '../useRecentlyDeleted';
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <SettingsProvider>{children}</SettingsProvider>;
+  return <AppProvider>{children}</AppProvider>;
 }
 
 afterEach(() => {

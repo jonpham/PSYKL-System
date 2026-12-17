@@ -17,7 +17,7 @@ interface UseListsResult {
  * The data-path seam (online-offline-modes DESIGN.md Decision 1). Components
  * call this and never learn which path is active. Branching between two hooks
  * is safe only because Offline Mode cannot change within one mounted tree —
- * `SettingsProvider` remounts its children when it does.
+ * `AppProvider` remounts its children when it does.
  */
 function useLists(): UseListsResult {
   const { offlineMode } = useUserSettings();

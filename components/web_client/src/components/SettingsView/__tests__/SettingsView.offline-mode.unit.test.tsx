@@ -6,7 +6,7 @@ import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readOfflineMode, writeOfflineMode } from '../../../preferences/offlineMode';
-import { SettingsProvider } from '../../SettingsProvider';
+import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const { mockFlushSyncQueue } = vi.hoisted(() => ({ mockFlushSyncQueue: vi.fn(() => Promise.resolve()) }));
@@ -14,9 +14,9 @@ vi.mock('../../../services/flush-sync-queue', () => ({ flushSyncQueue: mockFlush
 
 function renderSettings() {
   return render(
-    <SettingsProvider>
+    <AppProvider>
       <SettingsView />
-    </SettingsProvider>,
+    </AppProvider>,
   );
 }
 

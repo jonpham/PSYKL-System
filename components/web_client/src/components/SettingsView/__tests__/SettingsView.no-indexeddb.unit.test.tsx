@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { writeOfflineMode } from '../../../preferences/offlineMode';
-import { SettingsProvider } from '../../SettingsProvider';
+import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const mockCanOpenIndexedDb = vi.hoisted(() => vi.fn<() => Promise<boolean>>());
@@ -11,9 +11,9 @@ vi.mock('../../../services/flush-sync-queue', () => ({ flushSyncQueue: () => Pro
 
 function renderSettings() {
   return render(
-    <SettingsProvider>
+    <AppProvider>
       <SettingsView />
-    </SettingsProvider>,
+    </AppProvider>,
   );
 }
 

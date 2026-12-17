@@ -11,7 +11,7 @@ import { readOfflineMode, writeOfflineMode } from '../../../preferences/offlineM
 import { DEFAULT_LIST_ID } from '../../../services/default-list';
 import { server } from '../../../test/setup';
 import { stopFakeSync } from '../../../test/sync-client';
-import { SettingsProvider } from '../SettingsProvider';
+import { AppProvider } from '../AppProvider';
 
 const { mockFlushSyncQueue } = vi.hoisted(() => ({ mockFlushSyncQueue: vi.fn(() => Promise.resolve()) }));
 vi.mock('../../../services/flush-sync-queue', () => ({ flushSyncQueue: mockFlushSyncQueue }));
@@ -51,7 +51,7 @@ const tasksList = {
   user_id: 'local',
 };
 
-describe('SettingsProvider — Offline Mode off', () => {
+describe('AppProvider — Offline Mode off', () => {
   it('lets the lists be read from the server', async () => {
     // Arrange
     writeOfflineMode(false);
@@ -59,9 +59,9 @@ describe('SettingsProvider — Offline Mode off', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <ListTitles />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert
@@ -84,9 +84,9 @@ describe('SettingsProvider — Offline Mode off', () => {
       return <ListTitles />;
     }
     render(
-      <SettingsProvider>
+      <AppProvider>
         <Capture />
-      </SettingsProvider>,
+      </AppProvider>,
     );
     await screen.findByText('Tasks');
 
@@ -102,13 +102,13 @@ describe('SettingsProvider — Offline Mode off', () => {
   });
 });
 
-describe('SettingsProvider', () => {
+describe('AppProvider', () => {
   it('defaults Offline Mode off when nothing is stored', () => {
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <Probe />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert
@@ -121,9 +121,9 @@ describe('SettingsProvider', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <Probe />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert
@@ -134,9 +134,9 @@ describe('SettingsProvider', () => {
     // Arrange
     writeOfflineMode(true);
     render(
-      <SettingsProvider>
+      <AppProvider>
         <Probe />
-      </SettingsProvider>,
+      </AppProvider>,
     );
     expect(onMount).toHaveBeenCalledTimes(1);
 
@@ -158,9 +158,9 @@ describe('SettingsProvider', () => {
       return null;
     }
     render(
-      <SettingsProvider>
+      <AppProvider>
         <Capture />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Act
