@@ -5,11 +5,10 @@ import { DoneSelectingButton } from './components/AppShell/DoneSelectingButton';
 import { PlusGlyph } from './components/AppShell/Glyphs';
 import { ViewHeader } from './components/AppShell/ViewHeader';
 import { DeleteListDialog } from './components/DeleteListDialog';
-import { HeaderSyncStatus } from './components/HeaderSyncStatus';
+import { HeaderStatus } from './components/HeaderStatus';
 import { ListMenu } from './components/ListMenu';
 import { ListsPage } from './components/ListsPage';
 import { RecentlyDeleted } from './components/RecentlyDeleted';
-import { ServerStatus } from './components/ServerStatus';
 import { SettingsView } from './components/SettingsView';
 import { SyncDestination } from './components/SyncDestination';
 import { TaskList } from './components/TaskList';
@@ -94,11 +93,7 @@ export default function App() {
     if (destination === 'list' || destination === 'sync') {
       headerAction = (
         <>
-          {offlineMode ? (
-            <HeaderSyncStatus active={destination === 'sync'} onOpen={() => goTo('sync')} />
-          ) : (
-            <ServerStatus />
-          )}
+          <HeaderStatus />
           {destination === 'list' ? (
             <ListMenu
               canDelete={activeList !== null && canDeleteList(activeList.id)}
