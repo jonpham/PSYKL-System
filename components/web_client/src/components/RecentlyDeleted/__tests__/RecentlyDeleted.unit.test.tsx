@@ -22,7 +22,7 @@ afterEach(async () => {
 describe('RecentlyDeleted', () => {
   it('shows "Nothing deleted in the last 30 days." when empty', async () => {
     // Arrange / Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     await waitFor(() => {
@@ -45,7 +45,7 @@ describe('RecentlyDeleted', () => {
       deleted_at: deletedAt,
       list_id: null,
     });
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
     await waitFor(() => {
       expect(screen.getByRole('listitem', { name: 'Milk' })).toBeVisible();
     });

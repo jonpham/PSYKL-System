@@ -3,16 +3,8 @@ import './recently-deleted.css';
 import type { DeletedItem } from '../../hooks/useRecentlyDeleted';
 import { useRecentlyDeleted } from '../../hooks/useRecentlyDeleted';
 
-interface RecentlyDeletedProps {
-  open: boolean;
-}
-
-export function RecentlyDeleted({ open }: RecentlyDeletedProps) {
+export function RecentlyDeleted() {
   const { items, restore, restoring, unreachable } = useRecentlyDeleted();
-
-  if (!open) {
-    return null;
-  }
 
   return (
     <div aria-label="Recently Deleted" className="psykl-recently-deleted" role="region">

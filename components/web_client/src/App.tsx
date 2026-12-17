@@ -19,18 +19,26 @@ import { useListDeletion } from './hooks/useListDeletion';
 import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
 
+/**
+ * App responsible for navigation, sidebar options & app header intwined with navigation.
+ */
 export default function App() {
-  const { canDeleteList, lists, renameList } = useLists();
-  const { activeListItemCount, deleteActiveList } = useListDeletion();
+  /* App Settings */
+  const { offlineMode } = useUserSettings();
+  /* App Navigation & Current State? */
   const { destination, goTo } = useDestination();
   const activeListId = useActiveListId();
-  const { offlineMode } = useUserSettings();
+  const { lists } = useLists();
+  /* Todo Lists Should be moved under a TasksView umbrella of components not at top-level*/
+  const { canDeleteList, renameList } = useLists();
+  const { activeListItemCount, deleteActiveList } = useListDeletion();
   const { setShowCompleted, showCompleted } = useCompletedVisibility();
   const [completedCount, setCompletedCount] = useState(0);
   const [creatingList, setCreatingList] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [deletingList, setDeletingList] = useState(false);
 
+  // TODO: This exists only list behaviors should be moved under a Unique Lists View
   // Selection mode belongs to one list; walking away from the list leaves it.
   // The delete question belongs to one list too, and is retired the same way.
   useEffect(() => {
@@ -64,6 +72,7 @@ export default function App() {
   const activeList = lists.find((list) => list.id === activeListId) ?? lists[0] ?? null;
   const activeListTitle = activeList?.title ?? 'Tasks';
 
+  // better as a switch statement for readability
   const title =
     destination === 'list'
       ? activeListTitle
@@ -77,37 +86,43 @@ export default function App() {
 
   // Selection mode owns the header: the way out is the only control there, so
   // the sync affordance steps aside until the user leaves the mode.
-  const headerAction =
-    destination === 'list' && selecting ? (
-      <DoneSelectingButton onClick={() => setSelecting(false)} />
-    ) : destination === 'list' || destination === 'sync' ? (
-      <>
-        {offlineMode ? (
-          <HeaderSyncStatus active={destination === 'sync'} onOpen={() => goTo('sync')} />
-        ) : (
-          <ServerStatus />
-        )}
-        {destination === 'list' ? (
-          <ListMenu
-            canDelete={activeList !== null && canDeleteList(activeList.id)}
-            completedCount={completedCount}
-            onRequestDeleteList={() => setDeletingList(true)}
-            onSelectItems={() => setSelecting(true)}
-            onToggleCompleted={setShowCompleted}
-            showCompleted={showCompleted}
-          />
-        ) : null}
-      </>
-    ) : destination === 'lists' ? (
-      <button
-        aria-label="New List"
-        className="psykl-app-shell__header-action"
-        onClick={() => setCreatingList(true)}
-        type="button"
-      >
-        <PlusGlyph />
-      </button>
-    ) : undefined;
+  let headerAction: React.ReactNode;
+  if (destination === 'list' && selecting) {
+    headerAction = <DoneSelectingButton onClick={() => setSelecting(false)} />;
+  } else {
+    if (destination === 'list' || destination === 'sync') {
+      headerAction = (
+        <>
+          {offlineMode ? (
+            <HeaderSyncStatus active={destination === 'sync'} onOpen={() => goTo('sync')} />
+          ) : (
+            <ServerStatus />
+          )}
+          {destination === 'list' ? (
+            <ListMenu
+              canDelete={activeList !== null && canDeleteList(activeList.id)}
+              completedCount={completedCount}
+              onRequestDeleteList={() => setDeletingList(true)}
+              onSelectItems={() => setSelecting(true)}
+              onToggleCompleted={setShowCompleted}
+              showCompleted={showCompleted}
+            />
+          ) : null}
+        </>
+      );
+    } else if (destination === 'lists') {
+      headerAction = (
+        <button
+          aria-label="New List"
+          className="psykl-app-shell__header-action"
+          onClick={() => setCreatingList(true)}
+          type="button"
+        >
+          <PlusGlyph />
+        </button>
+      );
+    }
+  }
 
   return (
     <AppShell
@@ -118,7 +133,7 @@ export default function App() {
       }
       title={title}
     >
-      <RecentlyDeleted open={destination === 'recently-deleted'} />
+      {destination === 'recently-deleted' ? <RecentlyDeleted /> : null}
       {destination === 'settings' ? <SettingsView /> : null}
       {offlineMode ? <SyncDestination open={destination === 'sync'} /> : null}
       {destination === 'lists' ? (
@@ -133,6 +148,8 @@ export default function App() {
       ) : null}
       {destination === 'list' ? (
         <section data-testid="task-ui-slot">
+          {' '}
+          {/* TODO why is this section 'task-ui-slot' necessary? */}
           <TaskList
             onCompletedCountChange={setCompletedCount}
             onExitSelection={() => setSelecting(false)}

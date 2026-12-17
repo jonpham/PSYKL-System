@@ -48,7 +48,7 @@ describe('RecentlyDeleted row kinds', () => {
     await seedCascadedList();
 
     // Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Groceries' })).toBeVisible());
@@ -60,7 +60,7 @@ describe('RecentlyDeleted row kinds', () => {
     await seedCascadedList();
 
     // Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Milk' })).toBeVisible());
@@ -81,7 +81,7 @@ describe('RecentlyDeleted row kinds', () => {
     });
 
     // Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Errands' })).toBeVisible());

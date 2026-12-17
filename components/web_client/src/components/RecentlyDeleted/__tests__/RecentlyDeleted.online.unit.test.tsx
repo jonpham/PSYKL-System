@@ -29,7 +29,7 @@ describe('RecentlyDeleted on the online path (Unit)', () => {
     mockUseRecentlyDeleted.mockReturnValue(result({ unreachable: true }));
 
     // Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     expect(screen.getByText("Can't reach PSYKL.")).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('RecentlyDeleted on the online path (Unit)', () => {
     mockUseRecentlyDeleted.mockReturnValue(result({ items: [milk], restoring: new Set(['milk']) }));
 
     // Act
-    render(<RecentlyDeleted open />);
+    render(<RecentlyDeleted />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Restore Milk' })).toBeDisabled();
