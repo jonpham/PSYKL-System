@@ -8,7 +8,6 @@ import { DeleteListDialog } from './components/DeleteListDialog';
 import { HeaderStatus } from './components/HeaderStatus';
 import { ListMenu } from './components/ListMenu';
 import { ListsPage } from './components/ListsPage';
-import { SyncDestination } from './components/SyncDestination';
 import { TaskList } from './components/TaskList';
 import { setActiveListId, useActiveListId } from './hooks/useActiveList';
 import { useCompletedVisibility } from './hooks/useCompletedVisibility';
@@ -18,6 +17,7 @@ import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
 import { RecentlyDeletedView } from './views/RecentlyDeletedView';
 import { SettingsView } from './views/SettingsView';
+import { SyncView } from './views/SyncView';
 
 /**
  * App responsible for navigation, sidebar options & app header intwined with navigation.
@@ -76,7 +76,6 @@ export default function App() {
   const appHeaderTitles: Partial<Record<Destination, string>> = {
     list: activeListTitle,
     lists: 'Lists',
-    sync: 'Sync',
   };
   const title = appHeaderTitles[destination];
 
@@ -86,7 +85,7 @@ export default function App() {
   if (destination === 'list' && selecting) {
     headerAction = <DoneSelectingButton onClick={() => setSelecting(false)} />;
   } else {
-    if (destination === 'list' || destination === 'sync') {
+    if (destination === 'list') {
       headerAction = (
         <>
           <HeaderStatus />
@@ -133,7 +132,7 @@ export default function App() {
       ) : null}
       {destination === 'recently-deleted' ? <RecentlyDeletedView /> : null}
       {destination === 'settings' ? <SettingsView /> : null}
-      {offlineMode ? <SyncDestination open={destination === 'sync'} /> : null}
+      {offlineMode && destination === 'sync' ? <SyncView /> : null}
       {destination === 'lists' ? (
         <ListsPage
           creating={creatingList}

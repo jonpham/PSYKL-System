@@ -1,16 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, within } from '@storybook/test';
 
-import { SyncView } from '../SyncView';
+import { SyncStateLine } from '../SyncStateLine';
 
-const meta: Meta<typeof SyncView> = {
-  title: 'PSYKL/SyncView',
-  component: SyncView,
+const meta: Meta<typeof SyncStateLine> = {
+  title: 'PSYKL/Views/SyncView/SyncStateLine',
+  component: SyncStateLine,
 };
 
 export default meta;
 
-type Story = StoryObj<typeof SyncView>;
+type Story = StoryObj<typeof SyncStateLine>;
 
 export const Synced: Story = {
   args: { state: 'synced' },

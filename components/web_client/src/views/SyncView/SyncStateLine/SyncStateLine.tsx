@@ -1,8 +1,8 @@
 import './sync-view.css';
 
-import type { SyncState } from '../../hooks/useSyncState';
+import type { SyncState } from '../../../hooks/useSyncState';
 
-interface SyncViewProps {
+interface SyncStateLineProps {
   state: SyncState;
 }
 
@@ -14,6 +14,6 @@ const LINES: Record<SyncState, string> = {
 
 /** Whether this device's changes have reached the server, in one line
  * (online-offline-modes Spec 7, ruling S7-2). */
-export function SyncView({ state }: SyncViewProps) {
+export function SyncStateLine({ state }: SyncStateLineProps) {
   return <p className="psykl-sync-view">{LINES[state]}</p>;
 }
