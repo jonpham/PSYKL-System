@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 
 import { AppShell } from './components/AppShell';
 import { DoneSelectingButton } from './components/AppShell/DoneSelectingButton';
-import { PlusGlyph } from './components/AppShell/Glyphs';
 import { ViewHeader } from './components/AppShell/ViewHeader';
 import { DeleteListDialog } from './components/DeleteListDialog';
 import { HeaderStatus } from './components/HeaderStatus';
 import { ListMenu } from './components/ListMenu';
-import { ListsPage } from './components/ListsPage';
 import { TaskList } from './components/TaskList';
 import { setActiveListId, useActiveListId } from './hooks/useActiveList';
 import { useCompletedVisibility } from './hooks/useCompletedVisibility';
@@ -15,6 +13,7 @@ import { type Destination, useDestination } from './hooks/useDestination';
 import { useListDeletion } from './hooks/useListDeletion';
 import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
+import { ListsView } from './views/ListsView';
 import { RecentlyDeletedView } from './views/RecentlyDeletedView';
 import { SettingsView } from './views/SettingsView';
 import { SyncView } from './views/SyncView';
@@ -34,7 +33,6 @@ export default function App() {
   const { activeListItemCount, deleteActiveList } = useListDeletion();
   const { setShowCompleted, showCompleted } = useCompletedVisibility();
   const [completedCount, setCompletedCount] = useState(0);
-  const [creatingList, setCreatingList] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [deletingList, setDeletingList] = useState(false);
 
@@ -75,7 +73,6 @@ export default function App() {
   // Headers App still draws; a destination drops out as its view takes over its own.
   const appHeaderTitles: Partial<Record<Destination, string>> = {
     list: activeListTitle,
-    lists: 'Lists',
   };
   const title = appHeaderTitles[destination];
 
@@ -101,17 +98,6 @@ export default function App() {
           ) : null}
         </>
       );
-    } else if (destination === 'lists') {
-      headerAction = (
-        <button
-          aria-label="New List"
-          className="psykl-app-shell__header-action"
-          onClick={() => setCreatingList(true)}
-          type="button"
-        >
-          <PlusGlyph />
-        </button>
-      );
     }
   }
 
@@ -134,9 +120,7 @@ export default function App() {
       {destination === 'settings' ? <SettingsView /> : null}
       {offlineMode && destination === 'sync' ? <SyncView /> : null}
       {destination === 'lists' ? (
-        <ListsPage
-          creating={creatingList}
-          onCreated={() => setCreatingList(false)}
+        <ListsView
           onSelectList={(listId) => {
             void setActiveListId(listId);
             goTo('list');

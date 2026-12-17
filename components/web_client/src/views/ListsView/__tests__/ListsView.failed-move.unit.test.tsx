@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { ListsPage } from '../ListsPage';
+import { ListsView } from '../ListsView';
 
 const createList = vi.fn();
 const moveList = vi.fn();
@@ -32,7 +32,7 @@ describe('a re-order the app cannot carry out', () => {
     const user = userEvent.setup();
     const reported = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     moveList.mockRejectedValue(new Error('>= '));
-    render(<ListsPage />);
+    render(<ListsView />);
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Move Groceries up' }));

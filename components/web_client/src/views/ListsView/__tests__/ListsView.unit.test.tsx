@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ListsPage } from '../ListsPage';
+import { ListsView } from '../ListsView';
 
 const createList = vi.fn();
 // Resolves, because the real `moveList` returns a promise and the page now
@@ -19,18 +19,26 @@ vi.mock('../../../hooks/useLists', () => ({
   useLists: () => ({ createList, lists, moveList }),
 }));
 
-describe('ListsPage', () => {
+describe('ListsView', () => {
   beforeEach(() => {
     createList.mockClear();
     moveList.mockClear();
     moveList.mockResolvedValue(undefined);
   });
 
+  it('shows its own header', () => {
+    // Arrange / Act
+    render(<ListsView />);
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Lists' })).toBeInTheDocument();
+  });
+
   it('creates a list when the name is committed with Return', async () => {
     // Arrange
     const user = userEvent.setup();
-    const onCreated = vi.fn();
-    render(<ListsPage creating onCreated={onCreated} />);
+    render(<ListsView />);
+    await user.click(screen.getByRole('button', { name: 'New List' }));
 
     // Act
     await user.type(screen.getByLabelText('New list name'), 'Errands{Enter}');
@@ -42,7 +50,8 @@ describe('ListsPage', () => {
   it('abandons the new list when the name is cancelled with Escape', async () => {
     // Arrange
     const user = userEvent.setup();
-    render(<ListsPage creating onCreated={vi.fn()} />);
+    render(<ListsView />);
+    await user.click(screen.getByRole('button', { name: 'New List' }));
 
     // Act
     await user.type(screen.getByLabelText('New list name'), 'Errands{Escape}');
@@ -54,7 +63,7 @@ describe('ListsPage', () => {
   it('moves a list between the two neighbours it lands among', async () => {
     // Arrange — 'Reading' is last; moving it up puts it between 'Tasks' and 'Groceries'
     const user = userEvent.setup();
-    render(<ListsPage />);
+    render(<ListsView />);
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Move Reading up' }));
@@ -65,7 +74,7 @@ describe('ListsPage', () => {
 
   it('cannot move the first list up or the last list down', () => {
     // Arrange
-    render(<ListsPage />);
+    render(<ListsView />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Move Tasks up' })).toBeDisabled();
@@ -76,7 +85,7 @@ describe('ListsPage', () => {
     // Arrange
     const user = userEvent.setup();
     const onSelectList = vi.fn();
-    render(<ListsPage onSelectList={onSelectList} />);
+    render(<ListsView onSelectList={onSelectList} />);
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Groceries' }));

@@ -2,19 +2,19 @@ import './lists-page.css';
 
 import { useLayoutEffect, useRef, useState } from 'react';
 
+import { DestinationGlyph, PlusGlyph } from '../../components/AppShell/Glyphs';
+import { ViewHeader } from '../../components/AppShell/ViewHeader';
 import { useLists } from '../../hooks/useLists';
-import { DestinationGlyph } from '../AppShell/Glyphs';
 
-interface ListsPageProps {
-  creating?: boolean;
-  onCreated?: () => void;
+interface ListsViewProps {
   onSelectList?: (listId: string) => void;
 }
 
 /** Re-order lists, and add one. Renaming happens in the list itself, and
- * deletion lives in that list's options menu — this page stays uncluttered. */
-export function ListsPage({ creating = false, onCreated, onSelectList }: ListsPageProps) {
+ * deletion lives in that list's options menu — this view stays uncluttered. */
+export function ListsView({ onSelectList }: ListsViewProps) {
   const { createList, lists, moveList } = useLists();
+  const [creating, setCreating] = useState(false);
 
   function move(index: number, direction: -1 | 1): void {
     const target = lists[index];
@@ -32,51 +32,63 @@ export function ListsPage({ creating = false, onCreated, onSelectList }: ListsPa
   }
 
   return (
-    <div className="psykl-lists">
-      <ul className="psykl-lists__rows">
-        {lists.map((list, index) => (
-          <li className="psykl-lists__row" key={list.id}>
-            <DestinationGlyph name="list" />
-            <button className="psykl-lists__name" onClick={() => onSelectList?.(list.id)} type="button">
-              {list.title}
-            </button>
-            <div className="psykl-lists__actions">
-              <button
-                aria-label={`Move ${list.title} up`}
-                className="psykl-lists__action"
-                disabled={index === 0}
-                onClick={() => move(index, -1)}
-                type="button"
-              >
-                <MoveGlyph direction="up" />
+    <>
+      <ViewHeader destination="lists" title="Lists">
+        <button
+          aria-label="New List"
+          className="psykl-app-shell__header-action"
+          onClick={() => setCreating(true)}
+          type="button"
+        >
+          <PlusGlyph />
+        </button>
+      </ViewHeader>
+      <div className="psykl-lists">
+        <ul className="psykl-lists__rows">
+          {lists.map((list, index) => (
+            <li className="psykl-lists__row" key={list.id}>
+              <DestinationGlyph name="list" />
+              <button className="psykl-lists__name" onClick={() => onSelectList?.(list.id)} type="button">
+                {list.title}
               </button>
-              <button
-                aria-label={`Move ${list.title} down`}
-                className="psykl-lists__action"
-                disabled={index === lists.length - 1}
-                onClick={() => move(index, 1)}
-                type="button"
-              >
-                <MoveGlyph direction="down" />
-              </button>
-            </div>
-          </li>
-        ))}
+              <div className="psykl-lists__actions">
+                <button
+                  aria-label={`Move ${list.title} up`}
+                  className="psykl-lists__action"
+                  disabled={index === 0}
+                  onClick={() => move(index, -1)}
+                  type="button"
+                >
+                  <MoveGlyph direction="up" />
+                </button>
+                <button
+                  aria-label={`Move ${list.title} down`}
+                  className="psykl-lists__action"
+                  disabled={index === lists.length - 1}
+                  onClick={() => move(index, 1)}
+                  type="button"
+                >
+                  <MoveGlyph direction="down" />
+                </button>
+              </div>
+            </li>
+          ))}
 
-        {creating ? (
-          <li className="psykl-lists__row">
-            <DestinationGlyph name="list" />
-            <NewListName
-              onCancel={() => onCreated?.()}
-              onCommit={(title) => {
-                onCreated?.();
-                if (title) void createList(title);
-              }}
-            />
-          </li>
-        ) : null}
-      </ul>
-    </div>
+          {creating ? (
+            <li className="psykl-lists__row">
+              <DestinationGlyph name="list" />
+              <NewListName
+                onCancel={() => setCreating(false)}
+                onCommit={(title) => {
+                  setCreating(false);
+                  if (title) void createList(title);
+                }}
+              />
+            </li>
+          ) : null}
+        </ul>
+      </div>
+    </>
   );
 }
 
