@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AppProvider } from '../../../components/AppProvider';
 import { writeOfflineMode } from '../../../preferences/offlineMode';
-import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const mockCanOpenIndexedDb = vi.hoisted(() => vi.fn<() => Promise<boolean>>());

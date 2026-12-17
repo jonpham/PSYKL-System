@@ -5,8 +5,8 @@ import userEvent from '@testing-library/user-event';
 import { deleteDB } from 'idb';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { AppProvider } from '../../../components/AppProvider';
 import { readOfflineMode, writeOfflineMode } from '../../../preferences/offlineMode';
-import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const { mockFlushSyncQueue } = vi.hoisted(() => ({ mockFlushSyncQueue: vi.fn(() => Promise.resolve()) }));

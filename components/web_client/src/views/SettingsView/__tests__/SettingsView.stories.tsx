@@ -1,12 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, waitFor, within } from '@storybook/test';
 
+import { AppProvider } from '../../../components/AppProvider';
 import { UserSettingsContext } from '../../../hooks/useUserSettings';
-import { AppProvider } from '../../AppProvider';
 import { SettingsView } from '../SettingsView';
 
 const meta: Meta<typeof SettingsView> = {
-  title: 'PSYKL/SettingsView',
+  title: 'PSYKL/Views/SettingsView',
   component: SettingsView,
   parameters: { layout: 'centered' },
 };

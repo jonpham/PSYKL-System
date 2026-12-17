@@ -8,7 +8,6 @@ import { DeleteListDialog } from './components/DeleteListDialog';
 import { HeaderStatus } from './components/HeaderStatus';
 import { ListMenu } from './components/ListMenu';
 import { ListsPage } from './components/ListsPage';
-import { SettingsView } from './components/SettingsView';
 import { SyncDestination } from './components/SyncDestination';
 import { TaskList } from './components/TaskList';
 import { setActiveListId, useActiveListId } from './hooks/useActiveList';
@@ -18,6 +17,7 @@ import { useListDeletion } from './hooks/useListDeletion';
 import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
 import { RecentlyDeletedView } from './views/RecentlyDeletedView';
+import { SettingsView } from './views/SettingsView';
 
 /**
  * App responsible for navigation, sidebar options & app header intwined with navigation.
@@ -76,7 +76,6 @@ export default function App() {
   const appHeaderTitles: Partial<Record<Destination, string>> = {
     list: activeListTitle,
     lists: 'Lists',
-    settings: 'Settings',
     sync: 'Sync',
   };
   const title = appHeaderTitles[destination];

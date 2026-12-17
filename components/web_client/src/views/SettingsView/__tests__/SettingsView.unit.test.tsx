@@ -15,6 +15,14 @@ afterEach(async () => {
 });
 
 describe('SettingsView (Unit)', () => {
+  it('shows its own header', () => {
+    // Arrange / Act
+    render(<SettingsView />);
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+  });
+
   it('shows both choices as grouped segments and the version under About', () => {
     render(<SettingsView />);
     expect(screen.getByRole('radiogroup', { name: 'Appearance' })).toHaveClass('psykl-settings__segmented');
