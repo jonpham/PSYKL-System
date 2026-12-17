@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { AppShell } from './components/AppShell';
 import { DoneSelectingButton } from './components/AppShell/DoneSelectingButton';
 import { PlusGlyph } from './components/AppShell/Glyphs';
+import { ViewHeader } from './components/AppShell/ViewHeader';
 import { DeleteListDialog } from './components/DeleteListDialog';
 import { HeaderSyncStatus } from './components/HeaderSyncStatus';
 import { ListMenu } from './components/ListMenu';
@@ -125,14 +126,16 @@ export default function App() {
   }
 
   return (
-    <AppShell
-      headerAction={headerAction}
-      showSync={offlineMode}
-      onRenameTitle={
-        destination === 'list' && selecting && activeList ? (next) => void renameList(activeList.id, next) : undefined
-      }
-      title={title}
-    >
+    <AppShell showSync={offlineMode}>
+      <ViewHeader
+        destination={destination}
+        onRenameTitle={
+          destination === 'list' && selecting && activeList ? (next) => void renameList(activeList.id, next) : undefined
+        }
+        title={title}
+      >
+        {headerAction}
+      </ViewHeader>
       {destination === 'recently-deleted' ? <RecentlyDeleted /> : null}
       {destination === 'settings' ? <SettingsView /> : null}
       {offlineMode ? <SyncDestination open={destination === 'sync'} /> : null}

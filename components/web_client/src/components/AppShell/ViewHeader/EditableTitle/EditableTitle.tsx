@@ -1,6 +1,6 @@
 import './editable-title.css';
 
-import { useInlineEdit } from '../../../hooks/useInlineEdit';
+import { useInlineEdit } from '../../../../hooks/useInlineEdit';
 
 interface EditableTitleProps {
   onRename: (title: string) => void;
