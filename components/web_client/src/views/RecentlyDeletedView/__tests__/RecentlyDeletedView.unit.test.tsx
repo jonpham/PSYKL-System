@@ -6,7 +6,7 @@ import { v7 as uuidv7 } from 'uuid';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { startFakeSync, stopFakeSync } from '../../../test/sync-client';
-import { RecentlyDeleted } from '../RecentlyDeleted';
+import { RecentlyDeletedView } from '../RecentlyDeletedView';
 
 const dayMs = 24 * 60 * 60 * 1000;
 let sync: Awaited<ReturnType<typeof startFakeSync>>;
@@ -19,10 +19,18 @@ afterEach(async () => {
   await stopFakeSync();
 });
 
-describe('RecentlyDeleted', () => {
+describe('RecentlyDeletedView', () => {
+  it('shows its own header', () => {
+    // Arrange / Act
+    render(<RecentlyDeletedView />);
+
+    // Assert
+    expect(screen.getByRole('heading', { name: 'Recently Deleted' })).toBeInTheDocument();
+  });
+
   it('shows "Nothing deleted in the last 30 days." when empty', async () => {
     // Arrange / Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     await waitFor(() => {
@@ -45,7 +53,7 @@ describe('RecentlyDeleted', () => {
       deleted_at: deletedAt,
       list_id: null,
     });
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
     await waitFor(() => {
       expect(screen.getByRole('listitem', { name: 'Milk' })).toBeVisible();
     });

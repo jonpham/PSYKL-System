@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { UseRecentlyDeletedResult } from '../../../hooks/useRecentlyDeleted';
-import { RecentlyDeleted } from '../RecentlyDeleted';
+import { RecentlyDeletedView } from '../RecentlyDeletedView';
 
 const mockUseRecentlyDeleted = vi.hoisted(() => vi.fn<() => UseRecentlyDeletedResult>());
 vi.mock('../../../hooks/useRecentlyDeleted', () => ({ useRecentlyDeleted: mockUseRecentlyDeleted }));
@@ -23,13 +23,13 @@ afterEach(() => {
   mockUseRecentlyDeleted.mockReset();
 });
 
-describe('RecentlyDeleted on the online path (Unit)', () => {
+describe('RecentlyDeletedView on the online path (Unit)', () => {
   it('says PSYKL cannot be reached instead of claiming nothing was deleted', () => {
     // Arrange
     mockUseRecentlyDeleted.mockReturnValue(result({ unreachable: true }));
 
     // Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     expect(screen.getByText("Can't reach PSYKL.")).toBeInTheDocument();
@@ -41,7 +41,7 @@ describe('RecentlyDeleted on the online path (Unit)', () => {
     mockUseRecentlyDeleted.mockReturnValue(result({ items: [milk], restoring: new Set(['milk']) }));
 
     // Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     expect(screen.getByRole('button', { name: 'Restore Milk' })).toBeDisabled();

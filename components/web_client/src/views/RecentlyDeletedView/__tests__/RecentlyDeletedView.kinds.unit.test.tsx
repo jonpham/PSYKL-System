@@ -4,7 +4,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import { startFakeSync, stopFakeSync } from '../../../test/sync-client';
-import { RecentlyDeleted } from '../RecentlyDeleted';
+import { RecentlyDeletedView } from '../RecentlyDeletedView';
 
 const deletedAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
 const listId = '01940000-0000-7000-8000-0000000000a1';
@@ -42,13 +42,13 @@ async function seedCascadedList(): Promise<void> {
   });
 }
 
-describe('RecentlyDeleted row kinds', () => {
+describe('RecentlyDeletedView row kinds', () => {
   it('says a row was a list, and how many items come back with it', async () => {
     // Arrange
     await seedCascadedList();
 
     // Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Groceries' })).toBeVisible());
@@ -60,7 +60,7 @@ describe('RecentlyDeleted row kinds', () => {
     await seedCascadedList();
 
     // Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Milk' })).toBeVisible());
@@ -81,7 +81,7 @@ describe('RecentlyDeleted row kinds', () => {
     });
 
     // Act
-    render(<RecentlyDeleted />);
+    render(<RecentlyDeletedView />);
 
     // Assert
     await waitFor(() => expect(screen.getByRole('listitem', { name: 'Errands' })).toBeVisible());

@@ -4,8 +4,8 @@ import { http, HttpResponse } from 'msw';
 import { useState } from 'react';
 
 import type { Task } from '../../../api/client';
-import { TaskList } from '../../TaskList';
-import { RecentlyDeleted } from '../RecentlyDeleted';
+import { TaskList } from '../../../components/TaskList';
+import { RecentlyDeletedView } from '../RecentlyDeletedView';
 
 /** Composes the real list surface so the story can restore a Task through
  * the actual UI and verify it reappears — the same "drive it for real,
@@ -30,13 +30,13 @@ function RecentlyDeletedHarness() {
       <button onClick={() => setOpen(true)} type="button">
         Recently Deleted
       </button>
-      {open ? <RecentlyDeleted /> : null}
+      {open ? <RecentlyDeletedView /> : null}
     </div>
   );
 }
 
 const meta: Meta<typeof RecentlyDeletedHarness> = {
-  title: 'PSYKL/RecentlyDeleted',
+  title: 'PSYKL/Views/RecentlyDeletedView',
   component: RecentlyDeletedHarness,
   parameters: { layout: 'centered' },
 };

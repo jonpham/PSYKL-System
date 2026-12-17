@@ -8,16 +8,16 @@ import { DeleteListDialog } from './components/DeleteListDialog';
 import { HeaderStatus } from './components/HeaderStatus';
 import { ListMenu } from './components/ListMenu';
 import { ListsPage } from './components/ListsPage';
-import { RecentlyDeleted } from './components/RecentlyDeleted';
 import { SettingsView } from './components/SettingsView';
 import { SyncDestination } from './components/SyncDestination';
 import { TaskList } from './components/TaskList';
 import { setActiveListId, useActiveListId } from './hooks/useActiveList';
 import { useCompletedVisibility } from './hooks/useCompletedVisibility';
-import { useDestination } from './hooks/useDestination';
+import { type Destination, useDestination } from './hooks/useDestination';
 import { useListDeletion } from './hooks/useListDeletion';
 import { useLists } from './hooks/useLists';
 import { useUserSettings } from './hooks/useUserSettings';
+import { RecentlyDeletedView } from './views/RecentlyDeletedView';
 
 /**
  * App responsible for navigation, sidebar options & app header intwined with navigation.
@@ -72,17 +72,14 @@ export default function App() {
   const activeList = lists.find((list) => list.id === activeListId) ?? lists[0] ?? null;
   const activeListTitle = activeList?.title ?? 'Tasks';
 
-  // better as a switch statement for readability
-  const title =
-    destination === 'list'
-      ? activeListTitle
-      : destination === 'recently-deleted'
-        ? 'Recently Deleted'
-        : destination === 'settings'
-          ? 'Settings'
-          : destination === 'lists'
-            ? 'Lists'
-            : 'Sync';
+  // Headers App still draws; a destination drops out as its view takes over its own.
+  const appHeaderTitles: Partial<Record<Destination, string>> = {
+    list: activeListTitle,
+    lists: 'Lists',
+    settings: 'Settings',
+    sync: 'Sync',
+  };
+  const title = appHeaderTitles[destination];
 
   // Selection mode owns the header: the way out is the only control there, so
   // the sync affordance steps aside until the user leaves the mode.
@@ -122,16 +119,20 @@ export default function App() {
 
   return (
     <AppShell showSync={offlineMode}>
-      <ViewHeader
-        destination={destination}
-        onRenameTitle={
-          destination === 'list' && selecting && activeList ? (next) => void renameList(activeList.id, next) : undefined
-        }
-        title={title}
-      >
-        {headerAction}
-      </ViewHeader>
-      {destination === 'recently-deleted' ? <RecentlyDeleted /> : null}
+      {title !== undefined ? (
+        <ViewHeader
+          destination={destination}
+          onRenameTitle={
+            destination === 'list' && selecting && activeList
+              ? (next) => void renameList(activeList.id, next)
+              : undefined
+          }
+          title={title}
+        >
+          {headerAction}
+        </ViewHeader>
+      ) : null}
+      {destination === 'recently-deleted' ? <RecentlyDeletedView /> : null}
       {destination === 'settings' ? <SettingsView /> : null}
       {offlineMode ? <SyncDestination open={destination === 'sync'} /> : null}
       {destination === 'lists' ? (
