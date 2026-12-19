@@ -33,39 +33,17 @@ describe('App shell', () => {
     expect(await screen.findByRole('region', { name: 'Recently Deleted' })).toBeVisible();
   });
 
-  it('ends selection mode when the user leaves the list', async () => {
+  it("shows only the open destination's view", async () => {
     // Arrange
     render(<App />);
-    await userEvent.click(await screen.findByRole('button', { name: 'List options' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Select Items' }));
-    expect(screen.getByRole('button', { name: 'Done selecting' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tasks' })).toBeInTheDocument();
 
     // Act
     await userEvent.click(sidebar().getByRole('button', { name: 'Settings' }));
-    await userEvent.click(await sidebar().findByRole('button', { name: 'Tasks' }));
 
-    // Assert
-    expect(await screen.findByRole('button', { name: 'List options' })).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Done selecting' })).not.toBeInTheDocument();
-  });
-
-  it('drops an unanswered delete question when the user leaves the list', async () => {
-    // Arrange — only a list other than the default one can be deleted
-    render(<App />);
-    await userEvent.click(await sidebar().findByRole('button', { name: 'Lists' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'New List' }));
-    await userEvent.type(await screen.findByLabelText('New list name'), 'Errands{Enter}');
-    await userEvent.click(await sidebar().findByRole('button', { name: 'Errands' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'List options' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete List' }));
-    expect(screen.getByRole('dialog', { name: 'Delete "Errands"?' })).toBeInTheDocument();
-
-    // Act
-    await userEvent.click(sidebar().getByRole('button', { name: 'Settings' }));
-    await userEvent.click(await sidebar().findByRole('button', { name: 'Errands' }));
-
-    // Assert
-    expect(await screen.findByRole('button', { name: 'List options' })).toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // Assert — the list view is gone, not hidden: what it held ends with the visit
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { hidden: true, name: 'Tasks' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { hidden: true, name: 'List options' })).not.toBeInTheDocument();
   });
 });

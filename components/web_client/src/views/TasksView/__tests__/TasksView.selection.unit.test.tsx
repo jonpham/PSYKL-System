@@ -70,4 +70,19 @@ describe('TasksView header in selection mode (Unit)', () => {
     // the queue, so match the control rather than one of its two states.
     expect(await screen.findByRole('button', { name: /^Sync (clear|needs attention)$/ })).toBeInTheDocument();
   });
+
+  it('starts out of selection mode each time the list opens', async () => {
+    // Arrange — selection belongs to one visit, not to a store that outlives it
+    const { unmount } = render(<TasksView />);
+    await enterSelectionMode();
+    expect(screen.getByRole('button', { name: 'Done selecting' })).toBeInTheDocument();
+
+    // Act — the user leaves the list and comes back
+    unmount();
+    render(<TasksView />);
+
+    // Assert
+    expect(await screen.findByRole('button', { name: 'List options' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Done selecting' })).not.toBeInTheDocument();
+  });
 });
