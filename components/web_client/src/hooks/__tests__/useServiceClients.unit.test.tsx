@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SettingsProvider } from '../../components/SettingsProvider';
+import { AppProvider } from '../../components/AppProvider';
 import { writeOfflineMode } from '../../preferences/offlineMode';
 import { useServiceClients } from '../useServiceClients';
 
@@ -10,7 +10,7 @@ vi.mock('../../services/list-service-client', () => ({ createListServiceClient: 
 vi.mock('../../services/task-service-client', () => ({ createTaskServiceClient: () => ({ entity: 'task' }) }));
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <SettingsProvider>{children}</SettingsProvider>;
+  return <AppProvider>{children}</AppProvider>;
 }
 
 afterEach(() => {

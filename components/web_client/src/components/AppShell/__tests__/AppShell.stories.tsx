@@ -2,11 +2,19 @@ import type { Meta, StoryObj } from '@storybook/react';
 import { expect, userEvent, within } from '@storybook/test';
 
 import { AppShell } from '../AppShell';
+import { ViewHeader } from '../ViewHeader';
 
 const meta: Meta<typeof AppShell> = {
   title: 'PSYKL/AppShell',
   component: AppShell,
-  args: { children: <p>Destination content</p>, title: 'Tasks' },
+  args: {
+    children: (
+      <>
+        <ViewHeader destination="list" title="Tasks" />
+        <p>Destination content</p>
+      </>
+    ),
+  },
 };
 
 export default meta;

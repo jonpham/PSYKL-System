@@ -2,7 +2,7 @@ import { renderHook } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { SettingsProvider } from '../../components/SettingsProvider';
+import { AppProvider } from '../../components/AppProvider';
 import { writeOfflineMode } from '../../preferences/offlineMode';
 import { useLists } from '../useLists';
 
@@ -15,7 +15,7 @@ vi.mock('../useLists.api', () => ({ useListsApiClient: mockUseListsApiClient }))
 vi.mock('../useLists.sync', () => ({ useListsSyncClient: mockUseListsSyncClient }));
 
 function wrapper({ children }: { children: ReactNode }) {
-  return <SettingsProvider>{children}</SettingsProvider>;
+  return <AppProvider>{children}</AppProvider>;
 }
 
 afterEach(() => {

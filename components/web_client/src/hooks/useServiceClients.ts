@@ -12,7 +12,7 @@ function createServiceClients(): ServiceClients {
   return { lists: createListServiceClient(), tasks: createTaskServiceClient() };
 }
 
-/** Trees without a `SettingsProvider` (unit tests, stories) get the sync
+/** Trees without a `AppProvider` (unit tests, stories) get the sync
  * path, matching `UserSettingsContext`'s default (DESIGN.md Decisions 3, 6). */
 const ServiceClientsContext = createContext<ServiceClients>(createServiceClients());
 

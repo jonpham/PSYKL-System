@@ -5,7 +5,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import App from '../App';
-import { SettingsProvider } from '../components/SettingsProvider';
+import { AppProvider } from '../components/AppProvider';
 import { writeOfflineMode } from '../preferences/offlineMode';
 import { stopFakeSync } from '../test/sync-client';
 
@@ -22,9 +22,9 @@ describe('App with Offline Mode off', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <App />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert
@@ -38,9 +38,9 @@ describe('App with Offline Mode off', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <App />
-      </SettingsProvider>,
+      </AppProvider>,
     );
     await screen.findByText(/nothing to do yet/i);
 
@@ -56,9 +56,9 @@ describe('App with Offline Mode off', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <App />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert
@@ -74,9 +74,9 @@ describe('App with Offline Mode off', () => {
 
     // Act
     render(
-      <SettingsProvider>
+      <AppProvider>
         <App />
-      </SettingsProvider>,
+      </AppProvider>,
     );
 
     // Assert

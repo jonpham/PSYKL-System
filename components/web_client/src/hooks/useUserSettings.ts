@@ -7,7 +7,7 @@ interface UserSettings {
   setOfflineMode(offlineMode: boolean): void;
 }
 
-/** The default is what every tree without a `SettingsProvider` sees — unit
+/** The default is what every tree without a `AppProvider` sees — unit
  * tests and stories rendering a hook or component on its own — so it must be
  * the sync path, the app's default. */
 const UserSettingsContext = createContext<UserSettings>({
