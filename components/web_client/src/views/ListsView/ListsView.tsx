@@ -4,16 +4,14 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import { DestinationGlyph, PlusGlyph } from '../../components/AppShell/Glyphs';
 import { ViewHeader } from '../../components/AppShell/ViewHeader';
+import { useOpenList } from '../../hooks/useListNavigation';
 import { useLists } from '../../hooks/useLists';
-
-interface ListsViewProps {
-  onSelectList?: (listId: string) => void;
-}
 
 /** Re-order lists, and add one. Renaming happens in the list itself, and
  * deletion lives in that list's options menu — this view stays uncluttered. */
-export function ListsView({ onSelectList }: ListsViewProps) {
+export function ListsView() {
   const { createList, lists, moveList } = useLists();
+  const openList = useOpenList();
   const [creating, setCreating] = useState(false);
 
   function move(index: number, direction: -1 | 1): void {
@@ -48,7 +46,7 @@ export function ListsView({ onSelectList }: ListsViewProps) {
           {lists.map((list, index) => (
             <li className="psykl-lists__row" key={list.id}>
               <DestinationGlyph name="list" />
-              <button className="psykl-lists__name" onClick={() => onSelectList?.(list.id)} type="button">
+              <button className="psykl-lists__name" onClick={() => openList(list.id)} type="button">
                 {list.title}
               </button>
               <div className="psykl-lists__actions">

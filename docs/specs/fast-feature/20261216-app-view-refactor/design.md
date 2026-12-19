@@ -26,18 +26,19 @@ status: APPROVED
 
 ## Design
 
-| Piece                                | Responsibility                                                                                                         |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| `components/AppShell/ViewHeader/`    | `title`, `onRenameTitle?`, `destination` (CSS hook `data-destination`); children are the header actions                |
-| `components/AppShell/`               | Sidebar, backdrop, `<main>` content frame, `{children}`. Drops `title`, `headerAction`, `onRenameTitle`                |
-| `components/HeaderStatus/`           | Header status shared by Tasks and Sync: `HeaderSyncStatus` with Offline Mode on, `ServerStatus` with it off            |
-| `views/TasksView/` (`list`, default) | Active list title, selection mode, Done Selecting, rename, completed count, `ListMenu`, `DeleteListDialog`, `TaskList` |
-| `views/ListsView/`                   | Replaces `components/ListsPage`; owns "creating" and the New List ➕                                                   |
-| `views/RecentlyDeletedView/`         | Replaces `components/RecentlyDeleted` (no `open` prop)                                                                 |
-| `views/SettingsView/`                | Moved from `components/SettingsView`                                                                                   |
-| `views/SyncView/`                    | Absorbs `components/SyncDestination` and `components/SyncView`; no `open` prop, reads sync state on mount              |
-| `App.tsx`                            | Default-list selection, `/sync` redirect with Offline Mode off, `AppShell` + switch on destination                     |
-| `components/AppProvider/`            | Renamed from `SettingsProvider` (it also supplies Service Clients and the query cache)                                 |
+| Piece                                | Responsibility                                                                                                                                           |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `components/AppShell/ViewHeader/`    | `title`, `onRenameTitle?`, `destination` (CSS hook `data-destination`); children are the header actions                                                  |
+| `components/AppShell/`               | Sidebar, backdrop, `<main>` content frame, `{children}`; opens the default list (`useDefaultActiveList`). Drops `title`, `headerAction`, `onRenameTitle` |
+| `components/HeaderStatus/`           | Header status shared by Tasks and Sync: `HeaderSyncStatus` with Offline Mode on, `ServerStatus` with it off                                              |
+| `views/TasksView/` (`list`, default) | Active list title, selection mode, Done Selecting, rename, completed count, `ListMenu`, `DeleteListDialog`, `TaskList`                                   |
+| `views/ListsView/`                   | Replaces `components/ListsPage`; owns "creating" and the New List ➕; opens a list with `useOpenList` (no prop)                                          |
+| `hooks/useListNavigation.ts`         | `useOpenList` (set active list + go to it; sidebar and Lists view), `useDefaultActiveList` (PR #180 review)                                              |
+| `views/RecentlyDeletedView/`         | Replaces `components/RecentlyDeleted` (no `open` prop)                                                                                                   |
+| `views/SettingsView/`                | Moved from `components/SettingsView`                                                                                                                     |
+| `views/SyncView/`                    | Absorbs `components/SyncDestination` and `components/SyncView`; no `open` prop, reads sync state on mount                                                |
+| `App.tsx`                            | `/sync` redirect with Offline Mode off, `AppShell` + switch on destination (no active-list code)                                                         |
+| `components/AppProvider/`            | Renamed from `SettingsProvider` (it also supplies Service Clients and the query cache)                                                                   |
 
 - `task-ui-slot` is deleted with its one App unit test.
 - State that reset "on leaving the list" (selection, delete question) now resets by unmount; App's reset effect goes away.

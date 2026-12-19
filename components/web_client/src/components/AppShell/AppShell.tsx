@@ -3,8 +3,9 @@ import './app-shell.css';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { setActiveListId, useActiveListId } from '../../hooks/useActiveList';
+import { useActiveListId } from '../../hooks/useActiveList';
 import { useDestination } from '../../hooks/useDestination';
+import { useDefaultActiveList, useOpenList } from '../../hooks/useListNavigation';
 import { useLists } from '../../hooks/useLists';
 import { BrandMark } from './BrandMark';
 import { SidebarNav } from './SidebarNav';
@@ -20,6 +21,8 @@ function AppShell({ children, showSync = true }: AppShellProps) {
   const { destination, goTo } = useDestination();
   const { lists } = useLists();
   const activeListId = useActiveListId();
+  const openList = useOpenList();
+  useDefaultActiveList();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -64,8 +67,7 @@ function AppShell({ children, showSync = true }: AppShellProps) {
               closeSidebar();
             }}
             onSelectList={(id) => {
-              void setActiveListId(id);
-              goTo('list');
+              openList(id);
               closeSidebar();
             }}
             showSync={showSync}

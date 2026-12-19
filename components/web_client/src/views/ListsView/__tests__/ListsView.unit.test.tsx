@@ -1,7 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getActiveListId, resetActiveListForTest } from '../../../hooks/useActiveList';
 import { ListsView } from '../ListsView';
 
 const createList = vi.fn();
@@ -24,6 +25,12 @@ describe('ListsView', () => {
     createList.mockClear();
     moveList.mockClear();
     moveList.mockResolvedValue(undefined);
+  });
+
+  afterEach(() => {
+    localStorage.clear();
+    resetActiveListForTest();
+    window.history.pushState({}, '', '/');
   });
 
   it('shows its own header', () => {
@@ -84,13 +91,14 @@ describe('ListsView', () => {
   it('opens the list a user picks', async () => {
     // Arrange
     const user = userEvent.setup();
-    const onSelectList = vi.fn();
-    render(<ListsView onSelectList={onSelectList} />);
+    window.history.pushState({}, '', '/lists');
+    render(<ListsView />);
 
     // Act
     await user.click(screen.getByRole('button', { name: 'Groceries' }));
 
     // Assert
-    expect(onSelectList).toHaveBeenCalledWith('list-2');
+    expect(getActiveListId()).toBe('list-2');
+    expect(window.location.pathname).toBe('/');
   });
 });
