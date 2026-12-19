@@ -1,7 +1,7 @@
-import { expect, test } from './helpers/isolated-test';
-import { expectServerTaskVisible } from './helpers/multi-device';
-import { createList, createTask, enterSelectionMode, openList, select } from './helpers/selection';
-import { deleteServerTask, expectListDeletedOnServer, fetchServerLists } from './helpers/task-api';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { expectServerTaskVisible } from '@e2e/helpers/multi-device';
+import { createList, createTask, enterSelectionMode, openList, select } from '@e2e/helpers/selection';
+import { deleteServerTask, expectListDeletedOnServer, fetchServerLists } from '@e2e/helpers/task-api';
 
 test.describe('recently deleted', () => {
   test.use({ viewport: { height: 844, width: 390 } });

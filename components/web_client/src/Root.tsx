@@ -9,6 +9,8 @@ import { usePathname } from './hooks/usePathname';
  * developer has opened an experiment on this device. */
 export function Root() {
   const pathname = usePathname();
+  // False on every device that has never opened an `/exp` page, and again
+  // once the developer closes the tools (experimentToolsStore).
   const toolsOn = useExperimentTools();
 
   if (isExperimentPath(pathname)) {

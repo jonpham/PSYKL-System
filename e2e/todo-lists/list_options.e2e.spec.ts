@@ -1,5 +1,5 @@
-import { listDeviceKeys } from './helpers/device-storage';
-import { expect, test } from './helpers/isolated-test';
+import { listDeviceKeys } from '@e2e/helpers/device-storage';
+import { expect, test } from '@e2e/helpers/isolated-test';
 
 test.describe('list options', () => {
   test.use({ viewport: { height: 844, width: 390 } });

@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/isolated-test';
+import { expect, test } from '@e2e/helpers/isolated-test';
 import {
   createList,
   createTask,
@@ -7,7 +7,7 @@ import {
   openList,
   rowTitles,
   select,
-} from './helpers/selection';
+} from '@e2e/helpers/selection';
 
 test.describe('task selection', () => {
   test.use({ viewport: { height: 844, width: 390 } });

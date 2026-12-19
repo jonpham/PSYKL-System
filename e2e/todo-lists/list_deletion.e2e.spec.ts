@@ -1,6 +1,6 @@
-import { expect, test } from './helpers/isolated-test';
-import { createList, createTask, enterSelectionMode, openList } from './helpers/selection';
-import { expectListDeletedOnServer } from './helpers/task-api';
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { createList, createTask, enterSelectionMode, openList } from '@e2e/helpers/selection';
+import { expectListDeletedOnServer } from '@e2e/helpers/task-api';
 
 test.describe('list deletion', () => {
   test.use({ viewport: { height: 844, width: 390 } });

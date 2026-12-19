@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/isolated-test';
+import { expect, test } from '@e2e/helpers/isolated-test';
 import {
   createTask,
   deleteTask,
@@ -13,7 +13,7 @@ import {
   setOffline,
   type TaskRow,
   triggerQueuedReplay,
-} from './helpers/multi-device';
+} from '@e2e/helpers/multi-device';
 
 test.describe('Task list offline sync', () => {
   test('two devices share one backend account but keep isolated browser storage', async ({ browser }) => {

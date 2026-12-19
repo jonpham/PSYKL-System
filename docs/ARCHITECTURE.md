@@ -223,7 +223,7 @@ Service Worker replay uses owner `service-worker` when calling the shared replay
 
 ## M2 Multi-Device End-to-End Harness
 
-M2 Spec 6 activates the repo-root Playwright suite for the complete offline-first Task flow. `e2e/task_list-offline-sync.e2e.spec.ts` drives the production PWA served by the Docker Compose E2E stack and the real `service-task` backed by pglite.
+M2 Spec 6 activates the repo-root Playwright suite for the complete offline-first Task flow. `e2e/sync/task_list-offline-sync.e2e.spec.ts` drives the production PWA served by the Docker Compose E2E stack and the real `service-task` backed by pglite.
 
 The harness opens two `browser.newContext()` instances in one Chromium browser to simulate two devices. Each context has isolated IndexedDB, cookies, Service Workers, and network state, while route interception injects the same `X-User-Id` when a test needs both devices to share one backend account.
 

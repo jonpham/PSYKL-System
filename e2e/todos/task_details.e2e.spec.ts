@@ -1,6 +1,5 @@
+import { expect, test } from '@e2e/helpers/isolated-test';
 import type { Page } from '@playwright/test';
-
-import { expect, test } from './helpers/isolated-test';
 
 /**
  * One task on its own: what it is called, when it happened, and getting rid of

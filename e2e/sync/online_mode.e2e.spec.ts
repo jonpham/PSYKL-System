@@ -1,9 +1,8 @@
+import { expect, test } from '@e2e/helpers/isolated-test';
+import { expectServerTaskVisible } from '@e2e/helpers/multi-device';
+import { createList, createTask, openList } from '@e2e/helpers/selection';
+import { fetchServerLists } from '@e2e/helpers/task-api';
 import type { Page } from '@playwright/test';
-
-import { expect, test } from './helpers/isolated-test';
-import { expectServerTaskVisible } from './helpers/multi-device';
-import { createList, createTask, openList } from './helpers/selection';
-import { fetchServerLists } from './helpers/task-api';
 
 async function turnOfflineModeOffBeforeLoading(page: Page): Promise<void> {
   await page.addInitScript(() => localStorage.setItem('psykl:offline-mode', 'false'));

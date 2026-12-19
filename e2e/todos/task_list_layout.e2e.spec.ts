@@ -1,4 +1,4 @@
-import { expect, test } from './helpers/isolated-test';
+import { expect, test } from '@e2e/helpers/isolated-test';
 
 test.describe('Task list layout', () => {
   // The sync control sits in the header only with Offline Mode on.

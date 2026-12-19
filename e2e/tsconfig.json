@@ -6,7 +6,10 @@
     "lib": ["ES2023", "DOM"],
     "verbatimModuleSyntax": false,
     "noEmit": true,
-    "types": ["@playwright/test", "node"]
+    "types": ["@playwright/test", "node"],
+    "paths": {
+      "@e2e/helpers/*": ["./helpers/*"]
+    }
   },
   "include": ["**/*.ts", "**/*.spec.ts"]
 }
