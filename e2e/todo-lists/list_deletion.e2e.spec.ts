@@ -84,4 +84,26 @@ test.describe('list deletion', () => {
     await expect(page.getByRole('menuitem', { name: 'Select Items' })).toBeVisible();
     await expect(page.getByRole('menuitem', { name: 'Delete List' })).toHaveCount(0);
   });
+
+  // Placeholder for later: after the dialog closes, the open list still points at
+  // the deleted list — the title falls back to the first list while the tasks are
+  // filtered by the deleted one. Unskip with the fix.
+  test.skip('a user deletes the list they are in and lands back on their Tasks list', async ({ page }) => {
+    const title = `Errands ${Date.now()}`;
+    await createList(page, title);
+    await openList(page, title);
+    await createTask(page, 'post the parcel');
+
+    await page.getByRole('button', { name: 'List options' }).click();
+    await page.getByRole('menuitem', { name: 'Delete List' }).click();
+    await page.getByRole('button', { name: 'Delete Just the List' }).click();
+
+    // No reload: the user stays where the dialog left them.
+    await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
+    await expect(page.getByRole('listitem', { name: 'post the parcel' })).toBeVisible();
+    await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
+    await expect(
+      page.getByRole('navigation', { name: 'PSYKL navigation' }).getByRole('button', { name: 'Tasks', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
 });

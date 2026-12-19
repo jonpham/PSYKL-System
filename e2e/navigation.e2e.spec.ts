@@ -102,4 +102,41 @@ test.describe('navigation', () => {
     await expect(page.getByRole('navigation', { name: 'PSYKL navigation' })).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible();
   });
+
+  test('a user opening PSYKL for the first time lands on their Tasks list', async ({ page }) => {
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
+    // Tasks is chosen as the open list, not only shown in its place.
+    await page.getByRole('button', { name: 'Open PSYKL navigation' }).click();
+    await expect(
+      page.getByRole('navigation', { name: 'PSYKL navigation' }).getByRole('button', { name: 'Tasks', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('a user opens a list from the Lists screen and goes straight to it', async ({ page }) => {
+    await page.goto('/lists');
+    await page.getByRole('button', { name: 'New List' }).click();
+    await page.getByLabel('New list name').fill('Groceries');
+    await page.keyboard.press('Enter');
+
+    await page.getByRole('button', { name: 'Groceries', exact: true }).click();
+
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible();
+  });
+
+  test('a user comes back to the list they had open after reloading', async ({ page }) => {
+    await page.goto('/lists');
+    await page.getByRole('button', { name: 'New List' }).click();
+    await page.getByLabel('New list name').fill('Groceries');
+    await page.keyboard.press('Enter');
+    await page.getByRole('button', { name: 'Groceries', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible();
+
+    await page.reload();
+
+    // The open list is remembered on this device, so a reload does not reset it to Tasks.
+    await expect(page.getByRole('heading', { name: 'Groceries' })).toBeVisible();
+  });
 });
