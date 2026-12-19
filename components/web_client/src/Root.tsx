@@ -1,5 +1,5 @@
 import App from './App';
-import { SettingsProvider } from './components/SettingsProvider';
+import { AppProvider } from './components/AppProvider';
 import { ExperimentRouter, ExperimentTools, isExperimentPath, useExperimentTools } from './experiment';
 import { usePathname } from './hooks/usePathname';
 
@@ -19,9 +19,9 @@ export function Root() {
 
   return (
     <>
-      <SettingsProvider>
+      <AppProvider>
         <App />
-      </SettingsProvider>
+      </AppProvider>
       {toolsOn ? <ExperimentTools /> : null}
     </>
   );

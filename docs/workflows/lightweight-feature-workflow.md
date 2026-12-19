@@ -444,9 +444,9 @@ docs/specs/to-do-ui/20260923-rename-list-in-place/
   acceptance-checks.md       # 4 checks
   implementation-notes.md    # ~6 bullets
 
-components/web_client/src/components/ListsPage/ListsPage.tsx
-components/web_client/src/components/ListsPage/__tests__/ListsPage.rename.unit.test.tsx
-e2e/lists.e2e.spec.ts        # one new test, titled from an acceptance check
+components/web_client/src/views/ListsView/ListsView.tsx
+components/web_client/src/views/ListsView/__tests__/ListsView.rename.unit.test.tsx
+e2e/todo-lists/lists.e2e.spec.ts  # one new test, titled from an acceptance check
 ```
 
 Plus a `CHANGELOG.md` entry. No Spec number, no DevTask breakdown, no feature doc by default, no Spec integration branch — but the E2E test is not optional, because a user reaches this the moment it merges. An operator-requested close-out replaces the artifact folder with a feature doc in this same PR.
