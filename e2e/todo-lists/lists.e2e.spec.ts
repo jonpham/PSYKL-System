@@ -95,4 +95,9 @@ test.describe('lists', () => {
 
     await expect(page.getByRole('heading', { name: 'Tasks' })).toBeVisible();
   });
+
+  // Placeholder for later: the Lists screen offers only reordering today; Delete
+  // List lives in an open list's options menu. The gesture (swipe, edit mode) is
+  // undecided, so this test has no steps yet.
+  test.skip('a user deletes a list straight from the Lists screen', async () => {});
 });

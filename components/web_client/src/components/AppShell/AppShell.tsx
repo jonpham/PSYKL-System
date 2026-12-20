@@ -3,28 +3,26 @@ import './app-shell.css';
 import type { ReactNode } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { setActiveListId, useActiveListId } from '../../hooks/useActiveList';
+import { useActiveListId } from '../../hooks/useActiveList';
 import { useDestination } from '../../hooks/useDestination';
+import { useDefaultActiveList, useOpenList } from '../../hooks/useListNavigation';
 import { useLists } from '../../hooks/useLists';
 import { BrandMark } from './BrandMark';
-import { EditableTitle } from './EditableTitle';
 import { SidebarNav } from './SidebarNav';
 
 interface AppShellProps {
+  /** The current view, which renders its own `ViewHeader` first. */
   children: ReactNode;
-  headerAction?: ReactNode;
-  /** Present only where the title is the user's to change, which today means
-   * a list in selection mode; otherwise the title is a plain heading. */
-  onRenameTitle?: (title: string) => void;
   /** Offer the Sync destination; only the sync path has one. */
   showSync?: boolean;
-  title: string;
 }
 
-function AppShell({ children, headerAction, onRenameTitle, showSync = true, title }: AppShellProps) {
+function AppShell({ children, showSync = true }: AppShellProps) {
   const { destination, goTo } = useDestination();
   const { lists } = useLists();
   const activeListId = useActiveListId();
+  const openList = useOpenList();
+  useDefaultActiveList();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
@@ -69,8 +67,7 @@ function AppShell({ children, headerAction, onRenameTitle, showSync = true, titl
               closeSidebar();
             }}
             onSelectList={(id) => {
-              void setActiveListId(id);
-              goTo('list');
+              openList(id);
               closeSidebar();
             }}
             showSync={showSync}
@@ -85,13 +82,7 @@ function AppShell({ children, headerAction, onRenameTitle, showSync = true, titl
           />
         ) : null}
         <main className="psykl-app-shell__main">
-          <div className="psykl-app-shell__content">
-            <div className="psykl-app-shell__content-header" data-destination={destination}>
-              {onRenameTitle ? <EditableTitle onRename={onRenameTitle} title={title} /> : <h2>{title}</h2>}
-              {headerAction}
-            </div>
-            {children}
-          </div>
+          <div className="psykl-app-shell__content">{children}</div>
         </main>
       </div>
     </div>
